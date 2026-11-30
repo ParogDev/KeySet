@@ -1,0 +1,48 @@
+# KeySet
+
+A World of Warcraft: Forever addon that applies a written keybind set to the character you are on: key bindings,
+macros and action bar slots, with one command.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/keyset` | Lists the sets in the addon |
+| `/keyset preview` | Prints what `apply` would change. Changes nothing |
+| `/keyset apply` | Applies the set for this character's class |
+| `/keyset apply overwrite` | Also replaces macros of the same name that KeySet did not write |
+
+Both take a set name when a class has more than one: `/keyset apply hunter-beast-mastery`.
+
+## What apply does
+
+1. Creates the set's macros as character macros. A macro that is already right is left alone. A macro with the same
+   name that KeySet did not create, or one you edited after KeySet created it, is kept and named in the output.
+2. Sets every key in the set and saves them to the character's own bindings (Character Specific Key Bindings).
+   Other characters keep theirs. The output lists each key with what it did before.
+3. Places spells and macros on the action bar slots. A spell that is not learned yet, or that the set gives a later
+   level for, is skipped and listed. Run the command again after training and the slot is filled.
+4. Lists the slots that are yours to fill (food, mount, potions).
+
+It refuses in combat and on a class the set is not for. It never presses a key or casts anything.
+
+## Sets
+
+| Set | Class |
+|---|---|
+| `hunter-beast-mastery` | Hunter, level 1 to 60 |
+
+Spells are found by their English names, so the sets work on an enUS client.
+
+The files under `Sets/` are generated from a written keybind page by a script outside this repository. Don't edit
+them by hand.
+
+## Limits
+
+- Hidden bars are not switched on: show them in Options, Action Bars.
+- Items (food, potions, mount) are not placed.
+- The addon needs a client restart when first installed.
+
+## License
+
+MIT. See `LICENSE`.
