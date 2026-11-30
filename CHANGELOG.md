@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Hunter Beast Mastery set: a `Bandage` macro on Ctrl-T (Action Bar 3 slot 6) that uses the best
+  bandage in the bags. First Aid belongs on every character.
+
 ## 0.1.1
 
 - Fixed: `/keyset apply` and `/keyset preview` stopped with "attempt to perform arithmetic on global
