@@ -216,9 +216,11 @@ describe("KeySet command and selftest", function()
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
 		assert.equal("0.1.0", st.version)
-		assert.equal(57, st.sets["hunter-beast-mastery"].binds)
+		local binds = #ns.Sets["hunter-beast-mastery"].binds
+		assert.is_true(binds > 50)
+		assert.equal(binds, st.sets["hunter-beast-mastery"].binds)
 		assert.is_true(st.lastApply.applied)
-		assert.equal(57, st.lastApply.binds.set)
+		assert.equal(binds, st.lastApply.binds.set)
 		assert.equal(st.sets["hunter-beast-mastery"].version, st.lastApply.setVersion)
 		assert.is_true(#st.lastApply.skipped > 20)
 		assert.is_nil(st.lastError)
