@@ -146,6 +146,57 @@ describe("KeySet apply", function()
 		assert.equal("/cast !Auto Shot", W.macros.char[2].body)
 	end)
 
+	it("gives a #showtooltip macro the ? icon and a macro that casts nothing the icon the set names", function()
+		set.macros[#set.macros + 1] = { name = "PetBack", icon = "ability_seal", lines = { "/petfollow" } }
+		assert(A.apply(set, ns.char.macros, false))
+		local byName = {}
+		for _, m in ipairs(W.macros.char) do
+			byName[m.name] = m
+		end
+		assert.equal(134400, byName.Shoot.icon)
+		assert.equal(132310, byName.PetBack.icon)
+	end)
+
+	it("sets the icon on a macro it made before icons, and leaves it alone after", function()
+		set.macros[#set.macros + 1] = { name = "CheetahOff", lines = { "/cancelaura Aspect of the Cheetah" } }
+		assert(A.apply(set, ns.char.macros, false))
+		set.macros[#set.macros].icon = "ability_mount_jungletiger"
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.matches("CheetahOff: sets its icon", table.concat(A.report(plan), "\n"))
+		assert.equal(132242, W.macros.char[1].icon)
+		assert.equal(0, A.summary(assert(A.apply(set, ns.char.macros, false))).macros.update or 0)
+	end)
+
+	it("reads a body the client returns with a line end after the last line as unchanged, and updates it", function()
+		W.bodyTail = "\r\n"
+		set.macros[#set.macros + 1] = { name = "CheetahOff", lines = { "/cancelaura Aspect of the Cheetah" } }
+		assert(A.apply(set, ns.char.macros, false))
+		assert.equal(3, A.summary(assert(A.apply(set, ns.char.macros, false))).macros.same)
+		set.macros[#set.macros].icon = "ability_mount_jungletiger"
+		set.macros[1].lines = { "#showtooltip Auto Shot", "/cast !Auto Shot", "/startattack" }
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(2, s.macros.update)
+		assert.equal(0, s.macros.kept or 0)
+		assert.equal(132242, W.macros.char[1].icon)
+	end)
+
+	it("says how a kept macro differs from what KeySet wrote", function()
+		assert(A.apply(set, ns.char.macros, false))
+		W.macros.char[1].body = "/cast Hunter's Mark" -- Mark, edited by the user
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.matches(
+			"Mark: kept your edited version, 19 bytes in game, 30 as KeySet wrote it",
+			table.concat(A.report(plan), "\n")
+		)
+	end)
+
+	it("names an icon the client has no file for and keeps the ? on that macro", function()
+		set.macros[#set.macros + 1] = { name = "PetBack", icon = "no_such_icon", lines = { "/petfollow" } }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.matches("icon no_such_icon of PetBack is not a file on this client", table.concat(plan.problems, "\n"))
+		assert.equal(134400, W.macros.char[2].icon)
+	end)
+
 	it("uses an identical account macro instead of making a copy", function()
 		W.macros.account[1] = { name = "Mark", body = "/petattack\n/cast Hunter's Mark" }
 		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
@@ -260,7 +311,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.2", st.version)
+		assert.equal("0.1.3", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
