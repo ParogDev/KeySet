@@ -22,7 +22,7 @@ else
 	read_globals = {
 		"CreateFrame", "C_AddOns", "C_Spell", "C_ActionBar", "C_KeyBindings", "GetBuildInfo", "WOW_PROJECT_ID", "date",
 		"Enum", "Constants", "UnitClass", "UnitLevel", "InCombatLockdown", "GetNumMacros", "GetMacroInfo", "GetMacroBody",
-		"CreateMacro", "EditMacro", "PickupMacro", "GetBindingAction", "SetBinding", "SaveBindings", "LoadBindings",
+		"GetFileIDFromPath", "CreateMacro", "EditMacro", "PickupMacro", "GetBindingAction", "SetBinding", "SaveBindings", "LoadBindings",
 		"GetCurrentBindingSet", "GetActionInfo", "PlaceAction", "ClearCursor", "GetCursorInfo",
 	}
 end

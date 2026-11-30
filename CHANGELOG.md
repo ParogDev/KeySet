@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3
+
+- Macros get the icon the keybind map shows. A macro that casts a spell keeps `#showtooltip` and the
+  question mark, so its button shows the spell (and stays a question mark until the spell is
+  learned). A macro that casts nothing names its icon in the set and KeySet sets it: in the hunter
+  set `PetAttack`, `PetBack`, `PetFocus`, `SetFocus`, `CheetahOff` (Aspect of the Cheetah's icon)
+  and `Bandage`.
+- A macro KeySet made before this gets its icon on the next `/keyset apply`. An icon the client has
+  no file for is named in red, and that macro keeps the question mark.
+
 ## 0.1.2
 
 - Hunter Beast Mastery set: a `Bandage` macro on Ctrl-T (Action Bar 3 slot 6) that uses the best

@@ -26,6 +26,24 @@ local function bodyOf(macro)
 end
 A.bodyOf = bodyOf
 
+-- The icon file id a macro gets. A macro that casts an ability has #showtooltip and no icon in the set: it gets
+-- the "?" so the button shows the spell (and stays "?" until the spell is learned). A macro that casts nothing
+-- names its icon (macro.icon, an Interface\Icons file name). Returns the id, or the "?" and the broken link.
+function A.macroIcon(macro)
+	if not macro.icon then
+		return MACRO_ICON
+	end
+	if type(GetFileIDFromPath) ~= "function" then
+		return MACRO_ICON, "GetFileIDFromPath missing on this client, so " .. macro.name .. ' keeps the "?" icon'
+	end
+	local id = GetFileIDFromPath("Interface\\Icons\\" .. macro.icon)
+	if type(id) ~= "number" then
+		return MACRO_ICON,
+			"icon " .. macro.icon .. " of " .. macro.name .. ' is not a file on this client, so it keeps the "?" icon'
+	end
+	return id
+end
+
 -- How many account and character macros the client holds (character macros are indexed after the account
 -- ones). Forever has these in Constants.MacroConsts; the MAX_*_MACROS globals of older clients are gone.
 -- nil, nil and the broken link when the client does not say.
@@ -79,12 +97,20 @@ function A.planMacros(set, written, overwrite, problems)
 	local free = maxChar - (numChar or 0)
 	for _, macro in ipairs(set.macros) do
 		local body = bodyOf(macro)
-		local item = { name = macro.name, body = body }
+		local icon, iconBroken = A.macroIcon(macro)
+		if iconBroken then
+			problems[#problems + 1] = "Macro icon: " .. iconBroken
+		end
+		local item = { name = macro.name, body = body, icon = icon }
 		local charIndex, accountIndex = A.findMacro(macro.name)
 		if charIndex then
 			local current = GetMacroBody(charIndex)
 			local ours = written[macro.name]
-			if current == body then
+			-- Only a named icon is compared: a #showtooltip macro reads back the icon of the spell it shows.
+			local _, currentIcon = GetMacroInfo(charIndex)
+			if current == body and macro.icon and not iconBroken and currentIcon ~= icon then
+				item.state, item.note = "update", "sets its icon"
+			elseif current == body then
 				item.state = "same"
 			elseif ours and current == ours then
 				item.state = "update"
@@ -245,14 +271,14 @@ end
 local function executeMacros(plan, written)
 	for _, m in ipairs(plan.macros) do
 		if m.state == "create" then
-			if CreateMacro(m.name, MACRO_ICON, m.body, true) then
+			if CreateMacro(m.name, m.icon or MACRO_ICON, m.body, true) then
 				written[m.name] = m.body
 			else
 				m.state = "failed"
 			end
 		elseif m.state == "update" then
 			local index = A.findMacro(m.name)
-			if index and EditMacro(index, nil, nil, m.body) then
+			if index and EditMacro(index, nil, m.icon or MACRO_ICON, m.body) then
 				written[m.name] = m.body
 			else
 				m.state = "failed"

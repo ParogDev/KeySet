@@ -39,6 +39,12 @@ function M.install()
 	M.cursor = nil
 	M.refuseKey = {} -- key -> true: SetBinding does nothing
 	M.refuseMacro = {}
+	-- icon path -> file id, for GetFileIDFromPath (any number will do: the code only compares them). Other paths
+	-- get a made-up id; a path with "no_such" in it is no file.
+	M.iconFiles = {
+		["Interface\\Icons\\ability_seal"] = 132310,
+		["Interface\\Icons\\ability_mount_jungletiger"] = 132242,
+	}
 
 	_G.CreateFrame = newFrame
 	_G.DEFAULT_CHAT_FRAME = {
@@ -96,18 +102,26 @@ function M.install()
 	end
 	_G.GetMacroInfo = function(index)
 		local list, i = macroList(index)
-		return list[i] and list[i].name
+		if list[i] then
+			return list[i].name, list[i].icon, list[i].body
+		end
 	end
 	_G.GetMacroBody = function(index)
 		local list, i = macroList(index)
 		return list[i] and list[i].body
 	end
-	_G.CreateMacro = function(name, _, body, perCharacter)
+	_G.GetFileIDFromPath = function(path)
+		if path:find("no_such", 1, true) then
+			return nil
+		end
+		return M.iconFiles[path] or 140000 + #path
+	end
+	_G.CreateMacro = function(name, icon, body, perCharacter)
 		if M.refuseMacro[name] then
 			return nil
 		end
 		local list = perCharacter and M.macros.char or M.macros.account
-		list[#list + 1] = { name = name, body = body }
+		list[#list + 1] = { name = name, icon = icon, body = body }
 		table.sort(list, function(a, b)
 			return a.name < b.name
 		end)
@@ -117,12 +131,15 @@ function M.install()
 			end
 		end
 	end
-	_G.EditMacro = function(index, _, _, body)
+	_G.EditMacro = function(index, _, icon, body)
 		local list, i = macroList(index)
 		if not list[i] then
 			return nil
 		end
 		list[i].body = body
+		if icon then
+			list[i].icon = icon
+		end
 		return index
 	end
 	_G.PickupMacro = function(index)
