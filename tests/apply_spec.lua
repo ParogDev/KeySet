@@ -174,6 +174,51 @@ describe("KeySet apply", function()
 		assert.matches("R: the client refused MULTIACTIONBAR1BUTTON1", table.concat(A.report(plan), "\n"))
 	end)
 
+	it("reads the macro limits from Constants.MacroConsts, with no legacy MAX_*_MACROS global", function()
+		assert.is_nil(_G.MAX_CHARACTER_MACROS)
+		assert.is_nil(_G.MAX_ACCOUNT_MACROS)
+		assert.same({ 120, 30 }, { A.macroLimits() })
+		_G.Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 1 } }
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(1, s.macros.create)
+		assert.equal(1, s.macros.full)
+		assert.same({}, s.problems)
+	end)
+
+	it("names missing macro limits and still sets keys and places spells", function()
+		_G.Constants = {}
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		local s = A.summary(plan)
+		assert.equal(2, s.binds.set)
+		assert.equal(0, #W.macros.char)
+		assert.equal(2, s.macros.nolimit)
+		assert.same({ "spell", 1978 }, W.actions[2])
+		assert.equal(2, s.slots.nomacro)
+		assert.equal(1, #s.problems)
+		assert.matches("Macros skipped: macro limit constants missing on this client", s.problems[1])
+		assert.matches("macro limit constants missing", table.concat(A.report(plan), "\n"))
+	end)
+
+	it("a client API missing in one part stops that part only and is named", function()
+		_G.CreateMacro = nil
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		local s = A.summary(plan)
+		assert.equal(2, s.binds.set)
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.saved[2].R)
+		assert.equal(2, s.macros.failed)
+		assert.equal(0, s.macros.create)
+		assert.same({ "spell", 3044 }, W.actions[3])
+		assert.equal(2, s.slots.nomacro)
+		assert.equal(1, #s.problems)
+		assert.matches("^Macros stopped: .*CreateMacro", s.problems[1])
+
+		_G.SetBinding = nil
+		W.bindings = {}
+		s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(0, s.binds.set)
+		assert.matches("^Keys stopped: .*SetBinding", s.problems[1])
+	end)
+
 	it("prints what a replaced slot held", function()
 		W.actions[2] = { "spell", 3044 }
 		C_Spell.GetSpellInfo("Arcane Shot")
@@ -215,7 +260,11 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.0", st.version)
+		assert.equal("0.1.1", st.version)
+		assert.same({}, st.lastApply.problems)
+		for _, line in ipairs(W.chat) do
+			assert.is_nil(line:find("stopped", 1, true))
+		end
 		local binds = #ns.Sets["hunter-beast-mastery"].binds
 		assert.is_true(binds > 50)
 		assert.equal(binds, st.sets["hunter-beast-mastery"].binds)

@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.1.1"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -139,7 +139,9 @@ SlashCmdList.KEYSET = function(msg)
 			end
 		end
 		local ok, err = pcall(run, verb == "apply", id, overwrite)
-		if not ok then
+		if ok then
+			selftest.lastError = nil
+		else
 			selftest.lastError = { where = verb, error = tostring(err), at = date("%Y-%m-%d %H:%M:%S") }
 			say("KeySet: stopped on an error: " .. tostring(err))
 		end

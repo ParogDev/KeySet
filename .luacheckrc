@@ -21,13 +21,13 @@ else
 	-- CI in this repo runs standalone: every global the addon touches must be here.
 	read_globals = {
 		"CreateFrame", "C_AddOns", "C_Spell", "C_ActionBar", "C_KeyBindings", "GetBuildInfo", "WOW_PROJECT_ID", "date",
-		"Enum", "UnitClass", "UnitLevel", "InCombatLockdown", "GetNumMacros", "GetMacroInfo", "GetMacroBody",
+		"Enum", "Constants", "UnitClass", "UnitLevel", "InCombatLockdown", "GetNumMacros", "GetMacroInfo", "GetMacroBody",
 		"CreateMacro", "EditMacro", "PickupMacro", "GetBindingAction", "SetBinding", "SaveBindings", "LoadBindings",
 		"GetCurrentBindingSet", "GetActionInfo", "PlaceAction", "ClearCursor", "GetCursorInfo",
 	}
 end
 -- FrameXML globals the generated list doesn't carry (it is built from the C API lists).
-for _, g in ipairs({ "DEFAULT_CHAT_FRAME", "MAX_ACCOUNT_MACROS", "MAX_CHARACTER_MACROS" }) do
+for _, g in ipairs({ "DEFAULT_CHAT_FRAME", "Constants" }) do
 	read_globals[#read_globals + 1] = g
 end
 
