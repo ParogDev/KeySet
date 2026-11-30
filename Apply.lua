@@ -26,6 +26,15 @@ local function bodyOf(macro)
 end
 A.bodyOf = bodyOf
 
+-- A macro body as compared: the client hands a body back with a line end after the last line (its macro file ends
+-- every line), and a set's body has none, so line ends at the end and carriage returns are dropped.
+function A.sameText(text)
+	if type(text) ~= "string" then
+		return text
+	end
+	return (text:gsub("\r", ""):gsub("\n+$", ""))
+end
+
 -- The icon file id a macro gets. A macro that casts an ability has #showtooltip and no icon in the set: it gets
 -- the "?" so the button shows the spell (and stays "?" until the spell is learned). A macro that casts nothing
 -- names its icon (macro.icon, an Interface\Icons file name). Returns the id, or the "?" and the broken link.
@@ -104,8 +113,8 @@ function A.planMacros(set, written, overwrite, problems)
 		local item = { name = macro.name, body = body, icon = icon }
 		local charIndex, accountIndex = A.findMacro(macro.name)
 		if charIndex then
-			local current = GetMacroBody(charIndex)
-			local ours = written[macro.name]
+			local current = A.sameText(GetMacroBody(charIndex))
+			local ours = A.sameText(written[macro.name])
 			-- Only a named icon is compared: a #showtooltip macro reads back the icon of the spell it shows.
 			local _, currentIcon = GetMacroInfo(charIndex)
 			if current == body and macro.icon and not iconBroken and currentIcon ~= icon then
@@ -119,8 +128,15 @@ function A.planMacros(set, written, overwrite, problems)
 				item.note = ours and "replaced your edit" or "replaced a macro KeySet did not create"
 			else
 				item.state = ours and "kept" or "foreign"
+				if ours then
+					item.note = string.format(
+						"kept your edited version, %d bytes in game, %d as KeySet wrote it (add 'overwrite' to replace it)",
+						#(current or ""),
+						#ours
+					)
+				end
 			end
-		elseif accountIndex and GetMacroBody(accountIndex) == body then
+		elseif accountIndex and A.sameText(GetMacroBody(accountIndex)) == body then
 			item.state = "account"
 		elseif free > 0 then
 			free = free - 1

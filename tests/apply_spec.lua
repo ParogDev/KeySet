@@ -167,6 +167,29 @@ describe("KeySet apply", function()
 		assert.equal(0, A.summary(assert(A.apply(set, ns.char.macros, false))).macros.update or 0)
 	end)
 
+	it("reads a body the client returns with a line end after the last line as unchanged, and updates it", function()
+		W.bodyTail = "\r\n"
+		set.macros[#set.macros + 1] = { name = "CheetahOff", lines = { "/cancelaura Aspect of the Cheetah" } }
+		assert(A.apply(set, ns.char.macros, false))
+		assert.equal(3, A.summary(assert(A.apply(set, ns.char.macros, false))).macros.same)
+		set.macros[#set.macros].icon = "ability_mount_jungletiger"
+		set.macros[1].lines = { "#showtooltip Auto Shot", "/cast !Auto Shot", "/startattack" }
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(2, s.macros.update)
+		assert.equal(0, s.macros.kept or 0)
+		assert.equal(132242, W.macros.char[1].icon)
+	end)
+
+	it("says how a kept macro differs from what KeySet wrote", function()
+		assert(A.apply(set, ns.char.macros, false))
+		W.macros.char[1].body = "/cast Hunter's Mark" -- Mark, edited by the user
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.matches(
+			"Mark: kept your edited version, 19 bytes in game, 30 as KeySet wrote it",
+			table.concat(A.report(plan), "\n")
+		)
+	end)
+
 	it("names an icon the client has no file for and keeps the ? on that macro", function()
 		set.macros[#set.macros + 1] = { name = "PetBack", icon = "no_such_icon", lines = { "/petfollow" } }
 		local plan = assert(A.apply(set, ns.char.macros, false))

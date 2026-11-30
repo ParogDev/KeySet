@@ -39,6 +39,7 @@ function M.install()
 	M.cursor = nil
 	M.refuseKey = {} -- key -> true: SetBinding does nothing
 	M.refuseMacro = {}
+	M.bodyTail = "" -- what GetMacroBody adds after the stored body
 	-- icon path -> file id, for GetFileIDFromPath (any number will do: the code only compares them). Other paths
 	-- get a made-up id; a path with "no_such" in it is no file.
 	M.iconFiles = {
@@ -108,7 +109,8 @@ function M.install()
 	end
 	_G.GetMacroBody = function(index)
 		local list, i = macroList(index)
-		return list[i] and list[i].body
+		-- the client ends the last line too (its macros-cache.txt ends every line)
+		return list[i] and list[i].body and (list[i].body .. M.bodyTail)
 	end
 	_G.GetFileIDFromPath = function(path)
 		if path:find("no_such", 1, true) then
