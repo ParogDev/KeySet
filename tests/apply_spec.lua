@@ -1,0 +1,234 @@
+local mock = require("tests.wow_mock")
+
+local function smallSet()
+	return {
+		id = "test-set",
+		title = "Test Set",
+		class = "HUNTER",
+		version = "v1",
+		bars = {
+			{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
+			{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
+		},
+		binds = {
+			{ key = "1", command = "ACTIONBUTTON1" },
+			{ key = "R", command = "MULTIACTIONBAR1BUTTON1" },
+			{ key = "ALT-1", command = "RAIDTARGET8" },
+		},
+		slots = {
+			{ bar = "ACTIONBUTTON", index = 1, kind = "macro", name = "Shoot", level = 1 },
+			{ bar = "ACTIONBUTTON", index = 2, kind = "spell", names = { "Serpent Sting" }, level = 4 },
+			{ bar = "ACTIONBUTTON", index = 3, kind = "spell", names = { "Arcane Shot", "Summon Hawk" }, level = 6 },
+			{ bar = "ACTIONBUTTON", index = 4, kind = "spell", names = { "Aimed Shot" }, level = 20 },
+			{ bar = "ACTIONBUTTON", index = 12, kind = "manual", text = "Mount" },
+			{ bar = "MULTIACTIONBAR1BUTTON", index = 1, kind = "macro", name = "Mark", level = 6 },
+		},
+		macros = {
+			{ name = "Shoot", lines = { "#showtooltip Auto Shot", "/cast !Auto Shot" } },
+			{ name = "Mark", lines = { "/petattack", "/cast Hunter's Mark" } },
+		},
+	}
+end
+
+describe("KeySet apply", function()
+	local W, ns, A, set
+
+	before_each(function()
+		W = mock.install()
+		set = smallSet()
+		ns = W.loadAddon(".", { [set.id] = set })
+		A = ns.Apply
+		W.level = 10
+		W.known = { ["Serpent Sting"] = 1978, ["Arcane Shot"] = 3044 }
+		W.bindings = { ["1"] = "ACTIONBUTTON1", R = "REPLY" }
+	end)
+
+	it("sets keys, creates macros and places what is known", function()
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.equal("ACTIONBUTTON1", W.bindings["1"])
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings.R)
+		assert.equal("RAIDTARGET8", W.bindings["ALT-1"])
+		assert.equal(2, #W.macros.char)
+		assert.same({ "macro", "Shoot" }, W.actions[1])
+		assert.same({ "spell", 1978 }, W.actions[2])
+		assert.same({ "spell", 3044 }, W.actions[3])
+		assert.is_nil(W.actions[4])
+		assert.same({ "macro", "Mark" }, W.actions[61])
+		assert.is_nil(W.cursor)
+		local s = A.summary(plan)
+		assert.same({ set = 2, same = 1, failed = 0 }, s.binds)
+		assert.equal(2, s.macros.create)
+		assert.equal(4, s.slots.place)
+		assert.equal(1, s.slots.manual)
+		assert.same({ "Action Bar 1 slot 4: Aimed Shot: from level 20" }, s.skipped)
+	end)
+
+	it("saves to the character's binding set and never the account's", function()
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_true(plan.switched)
+		assert.same({ 2 }, W.loaded)
+		assert.is_nil(W.saved[1])
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.saved[2].R)
+	end)
+
+	it("does not reload the bindings when the character already has its own", function()
+		W.bindingSet = 2
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_false(plan.switched)
+		assert.same({}, W.loaded)
+	end)
+
+	it("a second run changes nothing, and fills a slot once the spell is trained", function()
+		assert(A.apply(set, ns.char.macros, false))
+		local again = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(0, again.binds.set)
+		assert.equal(0, again.macros.create)
+		assert.equal(2, again.macros.same)
+		assert.equal(0, again.slots.place)
+		W.level = 25
+		W.known["Aimed Shot"] = 19434
+		W.known["Summon Hawk"] = 1260001
+		local later = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(2, later.slots.place)
+		assert.same({ "spell", 19434 }, W.actions[4])
+		assert.same({ "spell", 1260001 }, W.actions[3])
+		assert.same({}, later.skipped)
+	end)
+
+	it("names a spell that is not learned at the level the page gives", function()
+		W.known["Serpent Sting"] = nil
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.same({
+			"Action Bar 1 slot 2: Serpent Sting: not learned yet",
+			"Action Bar 1 slot 4: Aimed Shot: from level 20",
+		}, s.skipped)
+	end)
+
+	it("refuses in combat and on another class, changing nothing", function()
+		W.combat = true
+		local plan, why = A.apply(set, ns.char.macros, false)
+		assert.is_nil(plan)
+		assert.matches("in combat", why)
+		W.combat = false
+		W.class = "ROGUE"
+		plan, why = A.apply(set, ns.char.macros, false)
+		assert.is_nil(plan)
+		assert.matches("HUNTER set", why)
+		assert.equal("REPLY", W.bindings.R)
+		assert.equal(0, #W.macros.char)
+		assert.same({}, W.saved)
+	end)
+
+	it("leaves a macro it did not create alone, and its slot empty, unless told to overwrite", function()
+		W.macros.char[1] = { name = "Mark", body = "/say mine" }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.equal("/say mine", W.macros.char[1].body)
+		assert.is_nil(W.actions[61])
+		local s = A.summary(plan)
+		assert.equal(1, s.macros.foreign)
+		assert.equal(1, s.slots.nomacro)
+		assert.matches("did not create it", table.concat(A.report(plan), "\n"))
+
+		plan = assert(A.apply(set, ns.char.macros, true))
+		assert.equal("/petattack\n/cast Hunter's Mark", W.macros.char[1].body)
+		assert.same({ "macro", "Mark" }, W.actions[61])
+		assert.matches("Mark: replaced a macro KeySet did not create", table.concat(A.report(plan), "\n"))
+	end)
+
+	it("keeps the user's edit of a macro it created, and updates an untouched one when the set changes", function()
+		assert(A.apply(set, ns.char.macros, false))
+		W.macros.char[1].body = "/cast Hunter's Mark" -- Mark, edited by the user
+		set.macros[1].lines = { "/cast !Auto Shot" } -- Shoot, changed on the page
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(1, s.macros.kept)
+		assert.equal(1, s.macros.update)
+		assert.equal("/cast Hunter's Mark", W.macros.char[1].body)
+		assert.equal("/cast !Auto Shot", W.macros.char[2].body)
+	end)
+
+	it("uses an identical account macro instead of making a copy", function()
+		W.macros.account[1] = { name = "Mark", body = "/petattack\n/cast Hunter's Mark" }
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(1, s.macros.account)
+		assert.equal(1, #W.macros.char)
+		assert.same({ "macro", "Mark" }, W.actions[61])
+	end)
+
+	it("says so when the character has no macro slot left", function()
+		for i = 1, 29 do
+			W.macros.char[i] = { name = string.format("A%02d", i), body = "" }
+		end
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(1, s.macros.create)
+		assert.equal(1, s.macros.full)
+		assert.equal(1, s.slots.nomacro)
+	end)
+
+	it("reports a key or a slot the client refused", function()
+		W.refuseKey.R = true
+		_G.PlaceAction = function() end
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		local s = A.summary(plan)
+		assert.equal(1, s.binds.failed)
+		assert.equal(4, s.slots.failed)
+		assert.matches("R: the client refused MULTIACTIONBAR1BUTTON1", table.concat(A.report(plan), "\n"))
+	end)
+
+	it("prints what a replaced slot held", function()
+		W.actions[2] = { "spell", 3044 }
+		C_Spell.GetSpellInfo("Arcane Shot")
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.matches("Action Bar 1 slot 2: Arcane Shot %-> Serpent Sting", table.concat(A.report(plan), "\n"))
+		assert.matches("R: REPLY %-> MULTIACTIONBAR1BUTTON1", table.concat(A.report(plan), "\n"))
+	end)
+end)
+
+describe("KeySet command and selftest", function()
+	local W, ns
+
+	before_each(function()
+		W = mock.install()
+		ns = W.loadAddon(".")
+		W.level = 12
+		W.known = { ["Raptor Strike"] = 2973, ["Serpent Sting"] = 1978 }
+	end)
+
+	it("loads the shipped hunter set with slots the client has", function()
+		local set = ns.Sets["hunter-beast-mastery"]
+		assert.equal("HUNTER", set.class)
+		for _, slot in ipairs(set.slots) do
+			assert.is_number(ns.Apply.BAR_OFFSET[slot.bar])
+		end
+		for _, macro in ipairs(set.macros) do
+			assert.is_true(#ns.Apply.bodyOf(macro) <= 255)
+		end
+	end)
+
+	it("preview changes nothing; apply does and records it for the selftest", function()
+		SlashCmdList.KEYSET("preview")
+		assert.same({}, W.bindings)
+		assert.equal(0, #W.macros.char)
+		assert.matches("preview, nothing changed", W.chat[1])
+		SlashCmdList.KEYSET("apply")
+		assert.equal(16, #W.macros.char)
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings.R)
+		assert.same({ "spell", 2973 }, W.actions[64])
+		W.fire("PLAYER_LOGOUT")
+		local st = KeySetDB.selftest
+		assert.equal("0.1.0", st.version)
+		assert.equal(57, st.sets["hunter-beast-mastery"].binds)
+		assert.is_true(st.lastApply.applied)
+		assert.equal(57, st.lastApply.binds.set)
+		assert.equal(st.sets["hunter-beast-mastery"].version, st.lastApply.setVersion)
+		assert.is_true(#st.lastApply.skipped > 20)
+		assert.is_nil(st.lastError)
+	end)
+
+	it("does nothing on a class with no set", function()
+		W.class = "PRIEST"
+		SlashCmdList.KEYSET("apply")
+		assert.matches("no set for this class", W.chat[1])
+		assert.same({}, W.bindings)
+		assert.same({}, W.saved)
+	end)
+end)
