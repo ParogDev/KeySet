@@ -5,7 +5,7 @@ ns.Sets["hunter-beast-mastery"] = {
 	id = "hunter-beast-mastery",
 	title = "Hunter Beast Mastery",
 	class = "HUNTER",
-	version = "2026-11-30.fac0e26",
+	version = "2026-11-30.56dc5d1",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -43,6 +43,7 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ key = "ALT-F", command = "MULTIACTIONBAR2BUTTON3" },
 		{ key = "G", command = "MULTIACTIONBAR2BUTTON4" },
 		{ key = "SHIFT-G", command = "MULTIACTIONBAR2BUTTON5" },
+		{ key = "CTRL-T", command = "MULTIACTIONBAR2BUTTON6" },
 		{ key = "C", command = "MULTIACTIONBAR2BUTTON7" },
 		{ key = "SHIFT-C", command = "MULTIACTIONBAR2BUTTON8" },
 		{ key = "V", command = "MULTIACTIONBAR2BUTTON9" },
@@ -102,6 +103,7 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 3, kind = "macro", name = "SetFocus", level = 1 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 4, kind = "spell", names = { "Freezing Trap" }, level = 20 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 5, kind = "macro", name = "Flare", level = 32 },
+		{ bar = "MULTIACTIONBAR2BUTTON", index = 6, kind = "macro", name = "Bandage", level = 1 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 7, kind = "macro", name = "Scare", level = 14 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 8, kind = "macro", name = "FocusScare", level = 14 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 9, kind = "spell", names = { "Viper Sting" }, level = 36 },
@@ -150,5 +152,6 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ name = "Feign", lines = { "#showtooltip", "/stopcasting", "/cast Feign Death" } },
 		{ name = "Flare", lines = { "#showtooltip Flare", "/cast [@cursor] Flare" } },
 		{ name = "CheetahOff", lines = { "/cancelaura Aspect of the Cheetah" } },
+		{ name = "Bandage", lines = { "#showtooltip", "/use item:14530", "/use item:14529", "/use item:8545", "/use item:8544", "/use item:6451", "/use item:6450", "/use item:3531", "/use item:3530", "/use item:2581", "/use item:1251" } },
 	},
 }
