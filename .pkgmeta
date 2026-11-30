@@ -1,0 +1,14 @@
+package-as: KeySet
+
+# Ship the hand-written CHANGELOG.md instead of the packager's dump of commit messages.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - .github
+  - .luacheckrc
+  - .stylua.toml
+  - .styluaignore
+  - .busted
