@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: KeySet
+## Notes: Applies a written keybind set to the current character with one command: key bindings, macros and action bar slots. Skips what is not learned yet and says so.
+## Author: ParogDev
+## Version: @project-version@
+## SavedVariables: KeySetDB
+## SavedVariablesPerCharacter: KeySetCharDB
+## X-Game: forever
+## X-Website: https://github.com/ParogDev/KeySet
+## X-License: MIT
+## IconTexture: Interface\Icons\INV_Misc_Key_03
+
+Sets\HunterBeastMastery.lua
+Apply.lua
+Core.lua

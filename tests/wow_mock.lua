@@ -1,0 +1,217 @@
+-- Minimal WoW client globals so the addon loads under busted, plus a scriptable character: class, level, known
+-- spells, macros, key bindings, action slots and a cursor. Dumb tables, not a client; the real check is in game.
+local M = {}
+
+local function noop() end
+
+local function newFrame()
+	local f = { _events = {} }
+	function f:RegisterEvent(e)
+		self._events[e] = true
+	end
+	function f:SetScript(k, fn)
+		self["_" .. k] = fn
+	end
+	M.frames[#M.frames + 1] = f
+	return f
+end
+
+local function macroList(index)
+	if index > 120 then
+		return M.macros.char, index - 120
+	end
+	return M.macros.account, index
+end
+
+function M.install()
+	M.frames = {}
+	M.chat = {}
+	M.class = "HUNTER"
+	M.level = 60
+	M.combat = false
+	M.known = {} -- spell name -> id
+	M.macros = { account = {}, char = {} } -- { name, body }, kept sorted by name like the client
+	M.bindings = {} -- key -> command (the set in memory)
+	M.bindingSet = 1
+	M.saved = {} -- binding set -> copy of M.bindings at SaveBindings
+	M.loaded = {}
+	M.actions = {} -- slot -> { kind, id }
+	M.cursor = nil
+	M.refuseKey = {} -- key -> true: SetBinding does nothing
+	M.refuseMacro = {}
+
+	_G.CreateFrame = newFrame
+	_G.DEFAULT_CHAT_FRAME = {
+		AddMessage = function(_, line)
+			M.chat[#M.chat + 1] = line
+		end,
+	}
+	_G.SlashCmdList = {}
+	_G.WOW_PROJECT_ID = 18
+	_G.GetBuildInfo = function()
+		return "1.60.1", "70888", "Nov 4 2026", 16001
+	end
+	_G.C_AddOns = {
+		GetAddOnMetadata = function()
+			return "@project-version@"
+		end,
+	}
+	_G.date = function(fmt)
+		return os.date(fmt)
+	end
+	_G.Enum = { BindingSet = { Default = 0, Account = 1, Character = 2, Current = 3 } }
+	_G.MAX_ACCOUNT_MACROS = 120
+	_G.MAX_CHARACTER_MACROS = 30
+	_G.UnitClass = function()
+		return "Hunter", M.class
+	end
+	_G.UnitLevel = function()
+		return M.level
+	end
+	_G.InCombatLockdown = function()
+		return M.combat
+	end
+
+	local names = {}
+	_G.C_Spell = {
+		GetSpellInfo = function(q)
+			local id = M.known[q]
+			if id then
+				names[id] = q
+				return { spellID = id, name = q }
+			end
+		end,
+		GetSpellName = function(id)
+			return names[id]
+		end,
+		PickupSpell = function(id)
+			M.cursor = { "spell", id }
+		end,
+	}
+
+	_G.GetNumMacros = function()
+		return #M.macros.account, #M.macros.char
+	end
+	_G.GetMacroInfo = function(index)
+		local list, i = macroList(index)
+		return list[i] and list[i].name
+	end
+	_G.GetMacroBody = function(index)
+		local list, i = macroList(index)
+		return list[i] and list[i].body
+	end
+	_G.CreateMacro = function(name, _, body, perCharacter)
+		if M.refuseMacro[name] then
+			return nil
+		end
+		local list = perCharacter and M.macros.char or M.macros.account
+		list[#list + 1] = { name = name, body = body }
+		table.sort(list, function(a, b)
+			return a.name < b.name
+		end)
+		for i, m in ipairs(list) do
+			if m.name == name then
+				return (perCharacter and 120 or 0) + i
+			end
+		end
+	end
+	_G.EditMacro = function(index, _, _, body)
+		local list, i = macroList(index)
+		if not list[i] then
+			return nil
+		end
+		list[i].body = body
+		return index
+	end
+	_G.PickupMacro = function(index)
+		local list, i = macroList(index)
+		if list[i] then
+			M.cursor = { "macro", list[i].name }
+		end
+	end
+
+	_G.GetBindingAction = function(key)
+		return M.bindings[key] or ""
+	end
+	_G.SetBinding = function(key, command)
+		if M.refuseKey[key] then
+			return false
+		end
+		M.bindings[key] = command
+		return true
+	end
+	_G.GetCurrentBindingSet = function()
+		return M.bindingSet
+	end
+	_G.LoadBindings = function(which)
+		M.loaded[#M.loaded + 1] = which
+		M.bindingSet = which
+	end
+	_G.SaveBindings = function(which)
+		M.bindingSet = which
+		local copy = {}
+		for k, v in pairs(M.bindings) do
+			copy[k] = v
+		end
+		M.saved[which] = copy
+	end
+	_G.C_KeyBindings = { GetBindingContextForAction = noop }
+
+	_G.GetActionInfo = function(slot)
+		local a = M.actions[slot]
+		if a then
+			return a[1], a[2]
+		end
+	end
+	_G.C_ActionBar = {
+		GetActionText = function(slot)
+			local a = M.actions[slot]
+			return a and a[1] == "macro" and a[2] or nil
+		end,
+	}
+	_G.ClearCursor = function()
+		M.cursor = nil
+	end
+	_G.GetCursorInfo = function()
+		if M.cursor then
+			return M.cursor[1], M.cursor[2]
+		end
+	end
+	_G.PlaceAction = function(slot)
+		M.cursor, M.actions[slot] = M.actions[slot], M.cursor
+	end
+
+	_G.KeySet = nil
+	_G.KeySetDB = nil
+	_G.KeySetCharDB = nil
+	return M
+end
+
+-- Loads the addon in TOC order with (ADDON_NAME, namespace) as varargs, then fires ADDON_LOADED and
+-- PLAYER_LOGIN the way the client does. `sets` replaces the shipped sets when given.
+function M.loadAddon(dir, sets)
+	local ns = {}
+	local files = { "Apply.lua", "Core.lua" }
+	if not sets then
+		table.insert(files, 1, "Sets/HunterBeastMastery.lua")
+	end
+	ns.Sets = sets
+	for _, f in ipairs(files) do
+		local chunk, err = loadfile(dir .. "/" .. f)
+		assert(chunk, err)
+		chunk("KeySet", ns)
+	end
+	M.fire("ADDON_LOADED", "KeySet")
+	M.fire("PLAYER_LOGIN")
+	return ns
+end
+
+function M.fire(event, ...)
+	for _, f in ipairs(M.frames) do
+		if f._OnEvent and f._events[event] then
+			f._OnEvent(f, event, ...)
+		end
+	end
+end
+
+return M
