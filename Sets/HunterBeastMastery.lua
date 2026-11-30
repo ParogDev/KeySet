@@ -5,7 +5,7 @@ ns.Sets["hunter-beast-mastery"] = {
 	id = "hunter-beast-mastery",
 	title = "Hunter Beast Mastery",
 	class = "HUNTER",
-	version = "2026-11-30.56dc5d1",
+	version = "2026-11-30.88bbbd4",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -152,6 +152,6 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ name = "Feign", lines = { "#showtooltip", "/stopcasting", "/cast Feign Death" } },
 		{ name = "Flare", lines = { "#showtooltip Flare", "/cast [@cursor] Flare" } },
 		{ name = "CheetahOff", lines = { "/cancelaura Aspect of the Cheetah" } },
-		{ name = "Bandage", lines = { "#showtooltip", "/use item:14530", "/use item:14529", "/use item:8545", "/use item:8544", "/use item:6451", "/use item:6450", "/use item:3531", "/use item:3530", "/use item:2581", "/use item:1251" } },
+		{ name = "Bandage", lines = { "/use [@player] item:14530", "/use [@player] item:14529", "/use [@player] item:8545", "/use [@player] item:8544", "/use [@player] item:6451", "/use [@player] item:6450", "/use [@player] item:3531", "/use [@player] item:3530", "/use [@player] item:2581", "/use [@player] item:1251" } },
 	},
 }
