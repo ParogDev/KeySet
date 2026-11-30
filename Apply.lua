@@ -16,15 +16,35 @@ A.BAR_OFFSET = {
 }
 
 -- The "?" icon: the button then shows what the macro's #showtooltip line names.
-local MACRO_ICON = "INV_MISC_QUESTIONMARK"
+local MACRO_ICON = 134400
+
+local NO_LIMITS = "macro limit constants missing on this client (Constants.MacroConsts.MAX_ACCOUNT_MACROS, "
+	.. "MAX_CHARACTER_MACROS)"
 
 local function bodyOf(macro)
 	return table.concat(macro.lines, "\n")
 end
 A.bodyOf = bodyOf
 
+-- How many account and character macros the client holds (character macros are indexed after the account
+-- ones). Forever has these in Constants.MacroConsts; the MAX_*_MACROS globals of older clients are gone.
+-- nil, nil and the broken link when the client does not say.
+function A.macroLimits()
+	local consts = type(Constants) == "table" and Constants.MacroConsts
+	local account = type(consts) == "table" and consts.MAX_ACCOUNT_MACROS
+	local char = type(consts) == "table" and consts.MAX_CHARACTER_MACROS
+	if type(account) ~= "number" or type(char) ~= "number" then
+		return nil, nil, NO_LIMITS
+	end
+	return account, char
+end
+
 -- Index of the character macro and of the account macro with this name (either may be nil).
 function A.findMacro(name)
+	local maxAccount = A.macroLimits()
+	if not maxAccount then
+		return nil, nil
+	end
 	local numAccount, numChar = GetNumMacros()
 	local charIndex, accountIndex
 	for i = 1, numAccount or 0 do
@@ -33,7 +53,7 @@ function A.findMacro(name)
 			break
 		end
 	end
-	for i = MAX_ACCOUNT_MACROS + 1, MAX_ACCOUNT_MACROS + (numChar or 0) do
+	for i = maxAccount + 1, maxAccount + (numChar or 0) do
 		if GetMacroInfo(i) == name then
 			charIndex = i
 			break
@@ -43,11 +63,20 @@ function A.findMacro(name)
 end
 
 -- States: same, create, update (with a note when it replaces something), account (an identical account macro is
--- used), kept (KeySet made it and the user edited it since), foreign (same name, not KeySet's), full (no slot).
-function A.planMacros(set, written, overwrite)
+-- used), kept (KeySet made it and the user edited it since), foreign (same name, not KeySet's), full (no slot),
+-- nolimit (the client does not say how many macros it holds, so none is touched).
+function A.planMacros(set, written, overwrite, problems)
 	local out = {}
+	local _, maxChar, broken = A.macroLimits()
+	if broken then
+		problems[#problems + 1] = "Macros skipped: " .. broken
+		for _, macro in ipairs(set.macros) do
+			out[#out + 1] = { name = macro.name, body = bodyOf(macro), state = "nolimit" }
+		end
+		return out
+	end
 	local _, numChar = GetNumMacros()
-	local free = MAX_CHARACTER_MACROS - (numChar or 0)
+	local free = maxChar - (numChar or 0)
 	for _, macro in ipairs(set.macros) do
 		local body = bodyOf(macro)
 		local item = { name = macro.name, body = body }
@@ -124,6 +153,7 @@ local MACRO_UNUSABLE = {
 	foreign = "a macro with that name exists and KeySet did not create it",
 	full = "no free character macro slot",
 	failed = "the macro could not be created",
+	nolimit = "the client's macro limits are unknown, so no macro was made",
 }
 
 -- States: same, place, manual (the user places it), level, unlearned, nomacro, nobar.
@@ -185,9 +215,31 @@ function A.planSlots(set, macroPlan)
 	return out
 end
 
+-- Runs one part (keys, macros or bars) so that a client API it lacks stops that part only: the error, which
+-- names the missing global, goes to plan.problems and the other parts still run.
+local function part(plan, label, fn, ...)
+	local ok, result = pcall(fn, ...)
+	if ok then
+		return result
+	end
+	plan.problems[#plan.problems + 1] = string.format("%s stopped: %s", label, tostring(result))
+end
+
 function A.plan(set, written, overwrite)
-	local macros = A.planMacros(set, written, overwrite)
-	return { set = set, macros = macros, binds = A.planBinds(set), slots = A.planSlots(set, macros) }
+	local plan = { set = set, problems = {} }
+	plan.binds = part(plan, "Keys (reading)", A.planBinds, set) or {}
+	plan.macros = part(plan, "Macros (reading)", A.planMacros, set, written, overwrite, plan.problems) or {}
+	plan.slots = part(plan, "Bars (reading)", A.planSlots, set, plan.macros) or {}
+	return plan
+end
+
+-- After a part stopped half way: what it had not confirmed yet did not happen.
+local function failRest(list, pending)
+	for _, item in ipairs(list) do
+		if pending[item.state] and not item.done then
+			item.state, item.why = "failed", item.why or "this part stopped before reaching it"
+		end
+	end
 end
 
 local function executeMacros(plan, written)
@@ -206,6 +258,7 @@ local function executeMacros(plan, written)
 				m.state = "failed"
 			end
 		end
+		m.done = true
 	end
 end
 
@@ -217,12 +270,14 @@ local function executeBinds(plan)
 				b.state = "failed"
 			end
 		end
+		b.done = true
 	end
 	SaveBindings(Enum.BindingSet.Character)
 end
 
 local function executeSlots(plan)
 	for _, s in ipairs(plan.slots) do
+		s.done = s.state ~= "place"
 		if s.state == "place" then
 			ClearCursor()
 			if s.kind == "spell" then
@@ -241,6 +296,7 @@ local function executeSlots(plan)
 			if haveKind ~= s.kind or haveName ~= s.want then
 				s.state, s.why = "failed", "the client did not take it (slot holds " .. tostring(haveName) .. ")"
 			end
+			s.done = true
 		end
 	end
 end
@@ -263,14 +319,24 @@ function A.apply(set, written, overwrite)
 	if why then
 		return nil, why
 	end
-	local switched = GetCurrentBindingSet() ~= Enum.BindingSet.Character
-	if switched then
-		LoadBindings(Enum.BindingSet.Character)
-	end
-	-- macros before the plan for slots is used: a new macro shifts the index of the ones after it
+	local switched = false
+	local okSet, errSet = pcall(function()
+		switched = GetCurrentBindingSet() ~= Enum.BindingSet.Character
+		if switched then
+			LoadBindings(Enum.BindingSet.Character)
+		end
+	end)
 	local plan = A.plan(set, written, overwrite)
 	plan.switched = switched
-	executeMacros(plan, written)
+	if okSet then
+		part(plan, "Keys", executeBinds, plan)
+	else
+		plan.problems[#plan.problems + 1] = "Keys stopped: " .. tostring(errSet)
+	end
+	failRest(plan.binds, { set = true })
+	-- macros before the slots: a slot is found by macro name once every macro exists
+	part(plan, "Macros", executeMacros, plan, written)
+	failRest(plan.macros, { create = true, update = true })
 	for _, s in ipairs(plan.slots) do
 		if s.kind == "macro" and s.state == "place" then
 			for _, m in ipairs(plan.macros) do
@@ -280,8 +346,8 @@ function A.apply(set, written, overwrite)
 			end
 		end
 	end
-	executeBinds(plan)
-	executeSlots(plan)
+	part(plan, "Bars", executeSlots, plan)
+	failRest(plan.slots, { place = true })
 	plan.applied = true
 	return plan
 end
@@ -311,8 +377,10 @@ function A.summary(plan)
 		macros = {},
 		slots = {},
 		skipped = {},
+		-- a part that could not run on this client, with the API or constant that was missing
+		problems = plan.problems,
 	}
-	for _, state in ipairs({ "create", "update", "same", "account", "kept", "foreign", "full", "failed" }) do
+	for _, state in ipairs({ "create", "update", "same", "account", "kept", "foreign", "full", "failed", "nolimit" }) do
 		s.macros[state] = count(plan.macros, state)
 	end
 	for _, state in ipairs({ "place", "same", "manual", "level", "unlearned", "nomacro", "nobar", "failed" }) do
@@ -343,9 +411,12 @@ function A.report(plan)
 		out[#out + 1] = string.format(fmt, ...)
 	end
 	add("KeySet: %s (%s) %s.", plan.set.title, plan.set.version, did and "applied" or "preview, nothing changed")
+	for _, problem in ipairs(plan.problems) do
+		add("  |cffff5555%s|r", problem)
+	end
 	if plan.switched then
 		add("  This character now uses its own key bindings (Character Specific Key Bindings).")
-	elseif not did and GetCurrentBindingSet() ~= Enum.BindingSet.Character then
+	elseif not did and GetCurrentBindingSet and GetCurrentBindingSet() ~= Enum.BindingSet.Character then
 		add("  Apply switches this character to its own key bindings; other characters keep theirs.")
 	end
 	add(

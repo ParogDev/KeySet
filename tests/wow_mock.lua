@@ -60,8 +60,10 @@ function M.install()
 		return os.date(fmt)
 	end
 	_G.Enum = { BindingSet = { Default = 0, Account = 1, Character = 2, Current = 3 } }
-	_G.MAX_ACCOUNT_MACROS = 120
-	_G.MAX_CHARACTER_MACROS = 30
+	-- Forever has no MAX_ACCOUNT_MACROS / MAX_CHARACTER_MACROS globals (first /keyset apply in game, 0.1.0)
+	_G.MAX_ACCOUNT_MACROS = nil
+	_G.MAX_CHARACTER_MACROS = nil
+	_G.Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 30 } }
 	_G.UnitClass = function()
 		return "Hunter", M.class
 	end
