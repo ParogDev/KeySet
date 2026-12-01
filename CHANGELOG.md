@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+- `rogue-combat`: key 4 on the stealth page is the plain Distract spell, with its targeting circle.
+  The `Distract` macro (`[@cursor]`) left the set. KeySet doesn't delete macros, so delete the old
+  one in `/macro` if you like.
+
 ## 0.1.7
 
 - `rogue-combat`: KeySet places the stealth page of Action Bar 1 (`Opener`, `Stun`, `Pockets`,
