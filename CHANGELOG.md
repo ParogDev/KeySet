@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7
+
+- `rogue-combat`: KeySet places the stealth page of Action Bar 1 (`Opener`, `Stun`, `Pockets`,
+  `Distract`, Disarm Trap). You don't need to be in Stealth when you apply it.
+- `rogue-combat`: two trinket macros, `Trinket1` (`/use 13`, Shift-5) and `Trinket2` (`/use 14`,
+  Alt-C, where the PvP trinket goes).
+
 ## 0.1.6
 
 - `warrior-protection`: `Bash` (F) stops the cast on your target, not the mob under the mouse
