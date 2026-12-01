@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- Two new sets: `rogue-combat` (Combat, 16/35/0) and `priest-discipline` (Discipline, 10 to 60).
+  Each applies on its own class, as the hunter set does. The rogue's stealth page of Action Bar 1
+  is not placed by KeySet: set it by hand.
+- New files in the addon: restart the client once, a `/reload` does not load them.
+
 ## 0.1.3
 
 - Macros get the icon the keybind map shows. A macro that casts a spell keeps `#showtooltip` and the

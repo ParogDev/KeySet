@@ -31,6 +31,8 @@ It refuses in combat and on a class the set is not for. It never presses a key o
 | Set | Class |
 |---|---|
 | `hunter-beast-mastery` | Hunter, level 1 to 60 |
+| `rogue-combat` | Rogue, level 1 to 60 (the stealth page of bar 1 is set by hand) |
+| `priest-discipline` | Priest, level 1 to 60 |
 
 Spells are found by their English names, so the sets work on an enUS client.
 
