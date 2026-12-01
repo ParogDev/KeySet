@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9
+
+- `/keyset apply` clears the old keys you had on a button the set binds to another key. Before, a
+  Shift-F2 from earlier still pressed the button the set put on Alt-F, so two keys did one job. Keys
+  on buttons and commands the set doesn't use are left alone. `/keyset preview` lists each key it
+  would clear, and `apply` lists each one it cleared.
+
 ## 0.1.8
 
 - `rogue-combat`: key 4 on the stealth page is the plain Distract spell, with its targeting circle.

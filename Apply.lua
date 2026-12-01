@@ -154,8 +154,13 @@ function A.planMacros(set, written, overwrite, problems)
 	return out
 end
 
-function A.planBinds(set)
+-- States: same, set, clear. A "clear" row is another key the character has on a command the set binds (an old
+-- SHIFT-F2 on the button the set puts on ALT-F): it is unbound, so one key does one job. `keeper` is the set's key
+-- for that command. Keys the set binds, to that command or another, are never cleared here; commands the set does
+-- not bind are never read.
+function A.planBinds(set, problems)
 	local out = {}
+	local setKeys, keeper, commands = {}, {}, {}
 	for _, bind in ipairs(set.binds) do
 		local before = GetBindingAction(bind.key)
 		if before == "" then
@@ -167,6 +172,24 @@ function A.planBinds(set)
 			before = before,
 			state = before == bind.command and "same" or "set",
 		}
+		setKeys[bind.key] = true
+		if not keeper[bind.command] then
+			keeper[bind.command] = bind.key
+			commands[#commands + 1] = bind.command
+		end
+	end
+	if type(GetBindingKey) ~= "function" then
+		problems[#problems + 1] = "Old keys on the set's commands not cleared: GetBindingKey missing on this client"
+		return out
+	end
+	for _, command in ipairs(commands) do
+		-- the client returns every key bound to the command, in the context its action uses (Blizzard_Keybindings.lua)
+		local keys = { GetBindingKey(command, nil, C_KeyBindings.GetBindingContextForAction(command)) }
+		for _, key in ipairs(keys) do
+			if type(key) == "string" and key ~= "" and not setKeys[key] then
+				out[#out + 1] = { key = key, command = command, keeper = keeper[command], state = "clear" }
+			end
+		end
 	end
 	return out
 end
@@ -274,7 +297,7 @@ end
 
 function A.plan(set, written, overwrite)
 	local plan = { set = set, problems = {} }
-	plan.binds = part(plan, "Keys (reading)", A.planBinds, set) or {}
+	plan.binds = part(plan, "Keys (reading)", A.planBinds, set, plan.problems) or {}
 	plan.macros = part(plan, "Macros (reading)", A.planMacros, set, written, overwrite, plan.problems) or {}
 	plan.slots = part(plan, "Bars (reading)", A.planSlots, set, plan.macros) or {}
 	return plan
@@ -314,6 +337,13 @@ local function executeBinds(plan)
 		if b.state == "set" then
 			SetBinding(b.key, b.command, C_KeyBindings.GetBindingContextForAction(b.command))
 			if GetBindingAction(b.key) ~= b.command then
+				b.state = "failed"
+			end
+		elseif b.state == "clear" then
+			-- no command unbinds the key, as the Key Bindings panel does
+			SetBinding(b.key, nil, C_KeyBindings.GetBindingContextForAction(b.command))
+			local now = GetBindingAction(b.key)
+			if now ~= nil and now ~= "" then
 				b.state = "failed"
 			end
 		end
@@ -380,7 +410,7 @@ function A.apply(set, written, overwrite)
 	else
 		plan.problems[#plan.problems + 1] = "Keys stopped: " .. tostring(errSet)
 	end
-	failRest(plan.binds, { set = true })
+	failRest(plan.binds, { set = true, clear = true })
 	-- macros before the slots: a slot is found by macro name once every macro exists
 	part(plan, "Macros", executeMacros, plan, written)
 	failRest(plan.macros, { create = true, update = true })
@@ -419,6 +449,8 @@ function A.summary(plan)
 		binds = {
 			set = count(plan.binds, "set"),
 			same = count(plan.binds, "same"),
+			-- other keys on a command the set binds, unbound (or to unbind, in a preview)
+			cleared = count(plan.binds, "clear"),
 			failed = count(plan.binds, "failed"),
 		},
 		macros = {},
@@ -467,15 +499,28 @@ function A.report(plan)
 		add("  Apply switches this character to its own key bindings; other characters keep theirs.")
 	end
 	add(
-		"  Keys: %d %s, %d already right, %d failed.",
+		"  Keys: %d %s, %d already right, %d %s, %d failed.",
 		s.binds.set,
 		did and "set" or "to set",
 		s.binds.same,
+		s.binds.cleared,
+		did and "old keys cleared" or "old keys to clear",
 		s.binds.failed
 	)
 	for _, b in ipairs(plan.binds) do
 		if b.state == "set" then
 			add("    %s: %s -> %s", b.key, b.before or "nothing", b.command)
+		elseif b.state == "clear" then
+			add(
+				"    %s: %s, it %s the same as %s (%s)",
+				b.key,
+				did and "cleared" or "to clear",
+				did and "did" or "does",
+				b.keeper,
+				b.command
+			)
+		elseif b.state == "failed" and b.keeper then
+			add("    %s: the client refused to clear it (%s, also on %s)", b.key, b.command, b.keeper)
 		elseif b.state == "failed" then
 			add("    %s: the client refused %s", b.key, b.command)
 		end

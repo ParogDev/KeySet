@@ -154,6 +154,19 @@ function M.install()
 	_G.GetBindingAction = function(key)
 		return M.bindings[key] or ""
 	end
+	-- every key bound to the command, as separate returns (the client gives key1, key2, ...); sorted here so a
+	-- test reads the same order every run
+	_G.GetBindingKey = function(command)
+		local keys = {}
+		for key, bound in pairs(M.bindings) do
+			if bound == command then
+				keys[#keys + 1] = key
+			end
+		end
+		table.sort(keys)
+		return unpack(keys)
+	end
+	-- a nil command unbinds the key, as the Key Bindings panel does
 	_G.SetBinding = function(key, command)
 		if M.refuseKey[key] then
 			return false

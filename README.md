@@ -19,7 +19,10 @@ Both take a set name when a class has more than one: `/keyset apply hunter-beast
 1. Creates the set's macros as character macros. A macro that is already right is left alone. A macro with the same
    name that KeySet did not create, or one you edited after KeySet created it, is kept and named in the output.
 2. Sets every key in the set and saves them to the character's own bindings (Character Specific Key Bindings).
-   Other characters keep theirs. The output lists each key with what it did before.
+   Other characters keep theirs. The output lists each key with what it did before. A key you had on the same
+   button or command before (Shift-F2 on the button the set puts on Alt-F) is cleared, so one press does one job.
+   Only commands the set binds are looked at: the rest of the keyboard stays as it is. `preview` lists the keys it
+   would clear.
 3. Places spells and macros on the action bar slots. A spell that is not learned yet, or that the set gives a later
    level for, is skipped and listed. Run the command again after training and the slot is filled.
 4. Lists the slots that are yours to fill (food, mount, potions).

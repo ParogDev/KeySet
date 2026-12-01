@@ -56,7 +56,7 @@ describe("KeySet apply", function()
 		assert.same({ "macro", "Mark" }, W.actions[61])
 		assert.is_nil(W.cursor)
 		local s = A.summary(plan)
-		assert.same({ set = 2, same = 1, failed = 0 }, s.binds)
+		assert.same({ set = 2, same = 1, cleared = 0, failed = 0 }, s.binds)
 		assert.equal(2, s.macros.create)
 		assert.equal(4, s.slots.place)
 		assert.equal(1, s.slots.manual)
@@ -284,6 +284,73 @@ describe("KeySet apply", function()
 		assert.matches("^Keys stopped: .*SetBinding", s.problems[1])
 	end)
 
+	it("clears an old key on a command the set binds, keeps the set's keys and leaves other commands alone", function()
+		-- from before: SHIFT-F2 on the button the set puts on R, F9 on a marker the set puts on ALT-1, and keys on
+		-- commands the set does not bind
+		W.bindings["SHIFT-F2"] = "MULTIACTIONBAR1BUTTON1"
+		W.bindings.F9 = "RAIDTARGET8"
+		W.bindings["SHIFT-F3"] = "MULTIACTIONBAR1BUTTON9"
+		W.bindings.M = "TOGGLEWORLDMAP"
+		set.binds[#set.binds + 1] = { key = "CTRL-R", command = "MULTIACTIONBAR1BUTTON1" }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.bindings["SHIFT-F2"])
+		assert.is_nil(W.bindings.F9)
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings.R)
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings["CTRL-R"])
+		assert.equal("RAIDTARGET8", W.bindings["ALT-1"])
+		assert.equal("ACTIONBUTTON1", W.bindings["1"])
+		assert.equal("MULTIACTIONBAR1BUTTON9", W.bindings["SHIFT-F3"])
+		assert.equal("TOGGLEWORLDMAP", W.bindings.M)
+		assert.is_nil(W.saved[2]["SHIFT-F2"])
+		local s = A.summary(plan)
+		assert.equal(2, s.binds.cleared)
+		assert.equal(0, s.binds.failed)
+		local text = table.concat(A.report(plan), "\n")
+		assert.matches("SHIFT%-F2: cleared, it did the same as R %(MULTIACTIONBAR1BUTTON1%)", text)
+		assert.matches("F9: cleared, it did the same as ALT%-1 %(RAIDTARGET8%)", text)
+		assert.matches("2 old keys cleared", text)
+		assert.equal(0, A.summary(assert(A.apply(set, ns.char.macros, false))).binds.cleared)
+	end)
+
+	it("keeps an old key that the set binds to another command, and lets the set rebind it", function()
+		W.bindings.R = "MULTIACTIONBAR1BUTTON1"
+		W.bindings["1"] = "MULTIACTIONBAR1BUTTON1"
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.equal("ACTIONBUTTON1", W.bindings["1"])
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings.R)
+		assert.equal(0, A.summary(plan).binds.cleared)
+	end)
+
+	it("preview lists the old keys it would clear and clears nothing", function()
+		W.bindings["SHIFT-F2"] = "MULTIACTIONBAR1BUTTON1"
+		local plan = A.plan(set, ns.char.macros, false)
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings["SHIFT-F2"])
+		assert.equal(1, A.summary(plan).binds.cleared)
+		local text = table.concat(A.report(plan), "\n")
+		assert.matches("SHIFT%-F2: to clear, it does the same as R %(MULTIACTIONBAR1BUTTON1%)", text)
+		assert.matches("1 old keys to clear", text)
+	end)
+
+	it("names a key the client refused to clear", function()
+		W.bindings["SHIFT-F2"] = "MULTIACTIONBAR1BUTTON1"
+		W.refuseKey["SHIFT-F2"] = true
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.equal(1, A.summary(plan).binds.failed)
+		assert.matches(
+			"SHIFT%-F2: the client refused to clear it %(MULTIACTIONBAR1BUTTON1, also on R%)",
+			table.concat(A.report(plan), "\n")
+		)
+	end)
+
+	it("names a missing GetBindingKey and still sets the keys", function()
+		_G.GetBindingKey = nil
+		W.bindings["SHIFT-F2"] = "MULTIACTIONBAR1BUTTON1"
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings.R)
+		assert.equal("MULTIACTIONBAR1BUTTON1", W.bindings["SHIFT-F2"])
+		assert.matches("GetBindingKey missing", table.concat(plan.problems, "\n"))
+	end)
+
 	it("prints what a replaced slot held", function()
 		W.actions[2] = { "spell", 3044 }
 		C_Spell.GetSpellInfo("Arcane Shot")
@@ -325,7 +392,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.8", st.version)
+		assert.equal("0.1.9", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
