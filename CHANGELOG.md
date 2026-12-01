@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.12
+
+- New set `paladin-protection` for the Protection paladin: 49 keys, 44 bar slots, 13 macros.
+  `/keyset preview` and `/keyset apply` now work on a paladin.
+- It is a new file in the `.toc`, so restart the client: a `/reload` does not load it.
+
 ## 0.1.11
 
 - `rogue-combat`: R is a `Ranged` macro that throws or shoots with whatever is in your ranged slot,
