@@ -11,5 +11,7 @@
 ## IconTexture: Interface\Icons\INV_Misc_Key_03
 
 Sets\HunterBeastMastery.lua
+Sets\RogueCombat.lua
+Sets\PriestDiscipline.lua
 Apply.lua
 Core.lua

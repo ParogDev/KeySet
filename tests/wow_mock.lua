@@ -214,6 +214,8 @@ function M.loadAddon(dir, sets)
 	local ns = {}
 	local files = { "Apply.lua", "Core.lua" }
 	if not sets then
+		table.insert(files, 1, "Sets/PriestDiscipline.lua")
+		table.insert(files, 1, "Sets/RogueCombat.lua")
 		table.insert(files, 1, "Sets/HunterBeastMastery.lua")
 	end
 	ns.Sets = sets

@@ -311,7 +311,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.3", st.version)
+		assert.equal("0.1.4", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -326,8 +326,23 @@ describe("KeySet command and selftest", function()
 		assert.is_nil(st.lastError)
 	end)
 
+	it("loads every shipped set, one per class, with slots the client has", function()
+		local classes = {}
+		for id, set in pairs(ns.Sets) do
+			assert.is_nil(classes[set.class], "two sets for " .. set.class)
+			classes[set.class] = id
+			for _, slot in ipairs(set.slots) do
+				assert.is_number(ns.Apply.BAR_OFFSET[slot.bar], id)
+			end
+			for _, macro in ipairs(set.macros) do
+				assert.is_true(#ns.Apply.bodyOf(macro) <= 255, id .. " " .. macro.name)
+			end
+		end
+		assert.same({ HUNTER = "hunter-beast-mastery", ROGUE = "rogue-combat", PRIEST = "priest-discipline" }, classes)
+	end)
+
 	it("does nothing on a class with no set", function()
-		W.class = "PRIEST"
+		W.class = "MAGE"
 		SlashCmdList.KEYSET("apply")
 		assert.matches("no set for this class", W.chat[1])
 		assert.same({}, W.bindings)
