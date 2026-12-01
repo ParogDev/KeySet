@@ -5,7 +5,7 @@ ns.Sets["warrior-protection"] = {
 	id = "warrior-protection",
 	title = "Warrior Protection",
 	class = "WARRIOR",
-	version = "2026-12-01.bdf060c",
+	version = "2026-12-01.48cf3b9",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Battle Stance page" },
@@ -145,7 +145,7 @@ ns.Sets["warrior-protection"] = {
 	},
 	macros = {
 		{ name = "Charge", lines = { "#showtooltip Charge", "/cast [nocombat,stance:2,known:Vanguard] Charge; [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [stance:1] Defensive Stance" } },
-		{ name = "Bash", lines = { "#showtooltip", "/cast [stance:3,@mouseover,harm,nodead][stance:3,harm,nodead] Pummel; [@mouseover,harm,nodead][harm,nodead] Shield Bash" } },
+		{ name = "Bash", lines = { "#showtooltip", "/cast [stance:3] Pummel; Shield Bash" } },
 		{ name = "FocusBash", lines = { "#showtooltip", "/cast [stance:3,@focus] Pummel; [@focus] Shield Bash" } },
 		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][harm,nodead]" } },
 		{ name = "Concuss", lines = { "#showtooltip Concussion Blow", "/cast [@mouseover,harm,nodead][harm,nodead] Concussion Blow" } },

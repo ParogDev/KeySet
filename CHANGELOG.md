@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+- `warrior-protection`: `Bash` (F) stops the cast on your target, not the mob under the mouse
+  (`/cast [stance:3] Pummel; Shield Bash`). A `Bash` macro KeySet already made is updated at the
+  next `/keyset apply`. One you edited since, or one KeySet did not make, is kept: add `overwrite`
+  to replace it.
+
 ## 0.1.5
 
 - New set: `warrior-protection` (Protection, 5/15/31). It applies on a warrior only.
