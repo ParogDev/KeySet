@@ -13,6 +13,11 @@ A.BAR_OFFSET = {
 	MULTIACTIONBAR4BUTTON = 36,
 	MULTIACTIONBAR2BUTTON = 48,
 	MULTIACTIONBAR1BUTTON = 60,
+	-- Action Bar 1's bonus pages, which a stance swaps in (ActionBarController.lua: page 6 + the bonus bar
+	-- offset). Battle Stance and Stealth are page 7, Defensive Stance 8, Berserker Stance 9. They use bar 1's keys.
+	ACTIONPAGE7BUTTON = 72,
+	ACTIONPAGE8BUTTON = 84,
+	ACTIONPAGE9BUTTON = 96,
 }
 
 -- The "?" icon: the button then shows what the macro's #showtooltip line names.

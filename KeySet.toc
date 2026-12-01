@@ -13,5 +13,6 @@
 Sets\HunterBeastMastery.lua
 Sets\RogueCombat.lua
 Sets\PriestDiscipline.lua
+Sets\WarriorProtection.lua
 Apply.lua
 Core.lua

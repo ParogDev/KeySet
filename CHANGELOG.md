@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5
+
+- New set: `warrior-protection` (Protection, 5/15/31). It applies on a warrior only.
+- A set can now fill the pages of Action Bar 1 that a stance swaps in: Battle Stance (action slots
+  73 to 84), Defensive Stance (85 to 96) and Berserker Stance (97 to 108). The warrior set uses all
+  three, so keys 1 to = do the right thing in each stance with nothing dragged by hand. The same
+  page 7 is the rogue's Stealth page, which the rogue set still leaves to you.
+- New file in the addon: restart the client once, a `/reload` does not load it.
+
 ## 0.1.4
 
 - Two new sets: `rogue-combat` (Combat, 16/35/0) and `priest-discipline` (Discipline, 10 to 60).

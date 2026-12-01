@@ -63,6 +63,20 @@ describe("KeySet apply", function()
 		assert.same({ "Action Bar 1 slot 4: Aimed Shot: from level 20" }, s.skipped)
 	end)
 
+	it("places the stance pages of Action Bar 1 in their own action slots and binds nothing new", function()
+		set.bars[#set.bars + 1] = { prefix = "ACTIONPAGE8BUTTON", label = "Action Bar 1, Defensive Stance page" }
+		set.slots[#set.slots + 1] =
+			{ bar = "ACTIONPAGE8BUTTON", index = 2, kind = "spell", names = { "Serpent Sting" } }
+		set.slots[#set.slots + 1] = { bar = "ACTIONPAGE7BUTTON", index = 3, kind = "spell", names = { "Arcane Shot" } }
+		set.slots[#set.slots + 1] = { bar = "ACTIONPAGE9BUTTON", index = 1, kind = "macro", name = "Shoot" }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "spell", 1978 }, W.actions[86])
+		assert.same({ "spell", 3044 }, W.actions[75])
+		assert.same({ "macro", "Shoot" }, W.actions[97])
+		assert.equal(7, A.summary(plan).slots.place)
+		assert.equal("ACTIONBUTTON1", W.bindings["1"])
+	end)
+
 	it("saves to the character's binding set and never the account's", function()
 		local plan = assert(A.apply(set, ns.char.macros, false))
 		assert.is_true(plan.switched)
@@ -311,7 +325,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.4", st.version)
+		assert.equal("0.1.5", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -338,7 +352,12 @@ describe("KeySet command and selftest", function()
 				assert.is_true(#ns.Apply.bodyOf(macro) <= 255, id .. " " .. macro.name)
 			end
 		end
-		assert.same({ HUNTER = "hunter-beast-mastery", ROGUE = "rogue-combat", PRIEST = "priest-discipline" }, classes)
+		assert.same({
+			HUNTER = "hunter-beast-mastery",
+			ROGUE = "rogue-combat",
+			PRIEST = "priest-discipline",
+			WARRIOR = "warrior-protection",
+		}, classes)
 	end)
 
 	it("does nothing on a class with no set", function()

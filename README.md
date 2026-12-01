@@ -33,6 +33,7 @@ It refuses in combat and on a class the set is not for. It never presses a key o
 | `hunter-beast-mastery` | Hunter, level 1 to 60 |
 | `rogue-combat` | Rogue, level 1 to 60 (the stealth page of bar 1 is set by hand) |
 | `priest-discipline` | Priest, level 1 to 60 |
+| `warrior-protection` | Warrior, level 1 to 60, with a page of Action Bar 1 for each stance |
 
 Spells are found by their English names, so the sets work on an enUS client.
 
