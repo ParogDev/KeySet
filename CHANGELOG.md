@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.10
+
+- `rogue-combat`, after a check against what rank 1 rogues bind:
+  - X is a `Stealth` macro (`/cast !Stealth`), so a second press no longer takes you out of
+    Stealth.
+  - The PvP trinket (`Trinket2`) moves from Alt-C to B.
+  - Kick, Blind and Gouge are plain spells on the target, with no mouseover first.
+  - New `SapNearest` on Shift-R: Sap the nearest enemy player.
+
 ## 0.1.9
 
 - `/keyset apply` clears the old keys you had on a button the set binds to another key. Before, a
