@@ -5,7 +5,7 @@ ns.Sets["warrior-protection"] = {
 	id = "warrior-protection",
 	title = "Warrior Protection",
 	class = "WARRIOR",
-	version = "2026-12-01.48cf3b9",
+	version = "2026-12-01.2d250a3",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Battle Stance page" },
@@ -28,7 +28,7 @@ ns.Sets["warrior-protection"] = {
 		{ key = "9", command = "ACTIONBUTTON9" },
 		{ key = "0", command = "ACTIONBUTTON10" },
 		{ key = "-", command = "ACTIONBUTTON11" },
-		{ key = "=", command = "ACTIONBUTTON12" },
+		{ key = "ALT-R", command = "ACTIONBUTTON12" },
 		{ key = "R", command = "MULTIACTIONBAR1BUTTON1" },
 		{ key = "SHIFT-R", command = "MULTIACTIONBAR1BUTTON3" },
 		{ key = "E", command = "MULTIACTIONBAR1BUTTON4" },
