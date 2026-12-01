@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.1.6"
+ns.VERSION = "0.1.7"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")

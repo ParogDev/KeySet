@@ -31,7 +31,7 @@ It refuses in combat and on a class the set is not for. It never presses a key o
 | Set | Class |
 |---|---|
 | `hunter-beast-mastery` | Hunter, level 1 to 60 |
-| `rogue-combat` | Rogue, level 1 to 60 (the stealth page of bar 1 is set by hand) |
+| `rogue-combat` | Rogue, level 1 to 60, with the stealth page of Action Bar 1 |
 | `priest-discipline` | Priest, level 1 to 60 |
 | `warrior-protection` | Warrior, level 1 to 60, with a page of Action Bar 1 for each stance |
 
