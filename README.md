@@ -37,6 +37,7 @@ It refuses in combat and on a class the set is not for. It never presses a key o
 | `rogue-combat` | Rogue, level 1 to 60, with the stealth page of Action Bar 1 |
 | `priest-discipline` | Priest, level 1 to 60 |
 | `warrior-protection` | Warrior, level 1 to 60, with a page of Action Bar 1 for each stance |
+| `paladin-protection` | Paladin, level 1 to 60 |
 
 Spells are found by their English names, so the sets work on an enUS client.
 
