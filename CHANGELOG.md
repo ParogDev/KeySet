@@ -2,6 +2,9 @@
 
 ## 0.1.11
 
+- `rogue-combat`: R is a `Ranged` macro that throws or shoots with whatever is in your ranged slot,
+  so you don't drag a spell there any more.
+
 - The mount is on Alt-R on every character (hunter, rogue, warrior, priest), instead of `=`, which
   was too far from the hand on WASD. It is still Action Bar 1 slot 12, and slot 12 of the rogue's
   Stealth page and the warrior's stance pages. `/keyset apply` clears the old `=`, so `=` does
