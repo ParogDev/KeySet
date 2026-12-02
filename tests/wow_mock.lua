@@ -214,6 +214,9 @@ function M.install()
 	_G.PlaceAction = function(slot)
 		M.cursor, M.actions[slot] = M.actions[slot], M.cursor
 	end
+	_G.PickupAction = function(slot)
+		M.cursor, M.actions[slot] = M.actions[slot], M.cursor
+	end
 
 	_G.KeySet = nil
 	_G.KeySetDB = nil

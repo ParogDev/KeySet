@@ -63,6 +63,31 @@ describe("KeySet apply", function()
 		assert.same({ "Action Bar 1 slot 4: Aimed Shot: from level 20" }, s.skipped)
 	end)
 
+	it("empties a slot reserved for a later level that holds a leftover, and says so", function()
+		W.actions[4] = { "spell", 3044 } -- an older layout's Arcane Shot where Aimed Shot goes at 20
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.actions[4])
+		assert.is_nil(W.cursor)
+		assert.equal(1, A.summary(plan).slots.clear)
+		assert.matches(
+			"Action Bar 1 slot 4: Arcane Shot %-> empty until Aimed Shot %(from level 20%)",
+			table.concat(A.report(plan), "\n")
+		)
+		local again = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(0, again.slots.clear)
+		assert.equal(1, again.slots.level)
+	end)
+
+	it("a preview names the slot it would empty and changes nothing", function()
+		W.actions[4] = { "spell", 3044 }
+		local plan = A.plan(set, ns.char.macros, false)
+		assert.same({ "spell", 3044 }, W.actions[4])
+		assert.matches(
+			"Action Bar 1 slot 4: Arcane Shot %-> empty until Aimed Shot",
+			table.concat(A.report(plan), "\n")
+		)
+	end)
+
 	it("places the stance pages of Action Bar 1 in their own action slots and binds nothing new", function()
 		set.bars[#set.bars + 1] = { prefix = "ACTIONPAGE8BUTTON", label = "Action Bar 1, Defensive Stance page" }
 		set.slots[#set.slots + 1] =
@@ -392,7 +417,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.13", st.version)
+		assert.equal("0.1.14", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
