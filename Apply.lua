@@ -470,6 +470,8 @@ function A.summary(plan)
 		macros = {},
 		slots = {},
 		skipped = {},
+		-- slots reserved for a later level that held a leftover: where, and what was taken off
+		emptied = {},
 		-- a part that could not run on this client, with the API or constant that was missing
 		problems = plan.problems,
 	}
@@ -482,6 +484,9 @@ function A.summary(plan)
 	for _, slot in ipairs(plan.slots) do
 		if slot.why then
 			s.skipped[#s.skipped + 1] = string.format("%s: %s: %s", slot.where, tostring(slot.want), slot.why)
+		end
+		if slot.state == "clear" then
+			s.emptied[#s.emptied + 1] = string.format("%s: %s", slot.where, tostring(slot.before))
 		end
 	end
 	return s

@@ -69,6 +69,7 @@ describe("KeySet apply", function()
 		assert.is_nil(W.actions[4])
 		assert.is_nil(W.cursor)
 		assert.equal(1, A.summary(plan).slots.clear)
+		assert.same({ "Action Bar 1 slot 4: Arcane Shot" }, A.summary(plan).emptied)
 		assert.matches(
 			"Action Bar 1 slot 4: Arcane Shot %-> empty until Aimed Shot %(from level 20%)",
 			table.concat(A.report(plan), "\n")
