@@ -226,7 +226,8 @@ local MACRO_UNUSABLE = {
 	nolimit = "the client's macro limits are unknown, so no macro was made",
 }
 
--- States: same, place, manual (the user places it), level, unlearned, nomacro, nobar.
+-- States: same, place, clear (reserved for a later level, holds a leftover), manual (the user places it), level,
+-- unlearned, nomacro, nobar.
 function A.planSlots(set, macroPlan)
 	local macroState = {}
 	for _, m in ipairs(macroPlan) do
@@ -268,7 +269,12 @@ function A.planSlots(set, macroPlan)
 			local haveKind, haveName = A.describeSlot(item.slot)
 			if slot.level and level < slot.level then
 				item.state, item.why = "level", "from level " .. slot.level
-				item.want = item.want or slot.names[#slot.names]
+				item.want = item.want or (slot.names and slot.names[#slot.names]) or slot.name
+				if haveKind then
+					-- a spell never changes key: whatever sits in a slot reserved for a later spell is
+					-- a leftover (an older layout's copy) and goes, so the key does nothing until then
+					item.state, item.before = "clear", haveName or haveKind
+				end
 			elseif slot.kind == "spell" and not item.want then
 				item.state, item.why = "unlearned", "not learned yet"
 				item.want = table.concat(slot.names, " or ")
@@ -354,8 +360,16 @@ end
 
 local function executeSlots(plan)
 	for _, s in ipairs(plan.slots) do
-		s.done = s.state ~= "place"
-		if s.state == "place" then
+		s.done = s.state ~= "place" and s.state ~= "clear"
+		if s.state == "clear" then
+			ClearCursor()
+			PickupAction(s.slot)
+			ClearCursor()
+			if A.describeSlot(s.slot) then
+				s.state, s.why = "failed", "the client did not empty it (still holds " .. tostring(s.before) .. ")"
+			end
+			s.done = true
+		elseif s.state == "place" then
 			ClearCursor()
 			if s.kind == "spell" then
 				C_Spell.PickupSpell(s.spellID)
@@ -424,7 +438,7 @@ function A.apply(set, written, overwrite)
 		end
 	end
 	part(plan, "Bars", executeSlots, plan)
-	failRest(plan.slots, { place = true })
+	failRest(plan.slots, { place = true, clear = true })
 	plan.applied = true
 	return plan
 end
@@ -456,18 +470,23 @@ function A.summary(plan)
 		macros = {},
 		slots = {},
 		skipped = {},
+		-- slots reserved for a later level that held a leftover: where, and what was taken off
+		emptied = {},
 		-- a part that could not run on this client, with the API or constant that was missing
 		problems = plan.problems,
 	}
 	for _, state in ipairs({ "create", "update", "same", "account", "kept", "foreign", "full", "failed", "nolimit" }) do
 		s.macros[state] = count(plan.macros, state)
 	end
-	for _, state in ipairs({ "place", "same", "manual", "level", "unlearned", "nomacro", "nobar", "failed" }) do
+	for _, state in ipairs({ "place", "clear", "same", "manual", "level", "unlearned", "nomacro", "nobar", "failed" }) do
 		s.slots[state] = count(plan.slots, state)
 	end
 	for _, slot in ipairs(plan.slots) do
 		if slot.why then
 			s.skipped[#s.skipped + 1] = string.format("%s: %s: %s", slot.where, tostring(slot.want), slot.why)
+		end
+		if slot.state == "clear" then
+			s.emptied[#s.emptied + 1] = string.format("%s: %s", slot.where, tostring(slot.before))
 		end
 	end
 	return s
@@ -539,10 +558,19 @@ function A.report(plan)
 			add("    %s: %s", m.name, line)
 		end
 	end
-	add("  Bars: %d %s, %d already right.", s.slots.place, did and "placed" or "to place", s.slots.same)
+	add(
+		"  Bars: %d %s, %d %s, %d already right.",
+		s.slots.place,
+		did and "placed" or "to place",
+		s.slots.clear,
+		did and "emptied" or "to empty",
+		s.slots.same
+	)
 	for _, slot in ipairs(plan.slots) do
 		if slot.state == "place" and slot.before then
 			add("    %s: %s -> %s", slot.where, slot.before, slot.want)
+		elseif slot.state == "clear" then
+			add("    %s: %s -> empty until %s (%s)", slot.where, slot.before, tostring(slot.want), slot.why)
 		end
 	end
 	if #s.skipped > 0 then

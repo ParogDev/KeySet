@@ -5,7 +5,7 @@ ns.Sets["warrior-protection"] = {
 	id = "warrior-protection",
 	title = "Warrior Protection",
 	class = "WARRIOR",
-	version = "2026-12-01.3003125",
+	version = "2026-12-02.866f05c",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Battle Stance page" },
@@ -67,7 +67,7 @@ ns.Sets["warrior-protection"] = {
 	},
 	slots = {
 		{ bar = "ACTIONBUTTON", index = 1, kind = "spell", names = { "Revenge" }, level = 14 },
-		{ bar = "ACTIONBUTTON", index = 2, kind = "spell", names = { "Sunder Armor", "Shield Slam" }, level = 10 },
+		{ bar = "ACTIONBUTTON", index = 2, kind = "spell", names = { "Shield Slam" }, level = 40 },
 		{ bar = "ACTIONBUTTON", index = 3, kind = "spell", names = { "Heroic Strike" }, level = 1 },
 		{ bar = "ACTIONBUTTON", index = 4, kind = "spell", names = { "Thunder Clap" }, level = 6 },
 		{ bar = "ACTIONBUTTON", index = 5, kind = "spell", names = { "Rend" }, level = 4 },
@@ -91,7 +91,7 @@ ns.Sets["warrior-protection"] = {
 		{ bar = "ACTIONPAGE7BUTTON", index = 11, kind = "manual", text = "Food or water" },
 		{ bar = "ACTIONPAGE7BUTTON", index = 12, kind = "manual", text = "Mount" },
 		{ bar = "ACTIONPAGE8BUTTON", index = 1, kind = "spell", names = { "Revenge" }, level = 14 },
-		{ bar = "ACTIONPAGE8BUTTON", index = 2, kind = "spell", names = { "Sunder Armor", "Shield Slam" }, level = 10 },
+		{ bar = "ACTIONPAGE8BUTTON", index = 2, kind = "spell", names = { "Shield Slam" }, level = 40 },
 		{ bar = "ACTIONPAGE8BUTTON", index = 3, kind = "spell", names = { "Heroic Strike" }, level = 1 },
 		{ bar = "ACTIONPAGE8BUTTON", index = 4, kind = "spell", names = { "Thunder Clap" }, level = 6 },
 		{ bar = "ACTIONPAGE8BUTTON", index = 5, kind = "spell", names = { "Rend" }, level = 4 },

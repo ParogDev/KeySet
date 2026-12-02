@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.14
+
+- A spell never changes key while you level, for muscle memory:
+  - Hunter: Arcane Shot stays on 3, and Summon Hawk goes on Shift-3 at 25. Aspect of the Monkey
+    is on Alt-X from level 4, and X stays empty until Aspect of the Hawk at 10.
+  - Priest: Holy Fire stays on 5, and Penance goes on Shift-5 at 35.
+  - Warrior: Sunder Armor is on V only, and key 2 stays empty until Shield Slam at 40.
+- `/keyset apply` now empties a slot that is reserved for a spell you are not high enough level
+  for yet, if something else is in it (a copy left by an older layout). The report names each one:
+  `Arcane Shot -> empty until Summon Hawk (from level 25)`. `/keyset preview` lists them without
+  changing anything.
+
 ## 0.1.13
 
 - `SetFocus` (Alt-F, every set) now focuses your target when no enemy is under the mouse. The
