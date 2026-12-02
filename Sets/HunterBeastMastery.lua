@@ -5,7 +5,7 @@ ns.Sets["hunter-beast-mastery"] = {
 	id = "hunter-beast-mastery",
 	title = "Hunter Beast Mastery",
 	class = "HUNTER",
-	version = "2026-12-01.ceb64e0",
+	version = "2026-12-01.ef0ac1c",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -148,7 +148,7 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ name = "FocusScare", lines = { "#showtooltip Scare Beast", "/cast [@focus] Scare Beast" } },
 		{ name = "FocusViper", lines = { "#showtooltip Viper Sting", "/cast [@focus] Viper Sting" } },
 		{ name = "FocusStun", lines = { "#showtooltip Intimidation", "/stopmacro [@focus,noexists]", "/petattack [@focus,harm,nodead]", "/cast Intimidation" } },
-		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][harm,nodead]" } },
+		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][@target,harm,nodead]" } },
 		{ name = "Feign", lines = { "#showtooltip", "/stopcasting", "/cast Feign Death" } },
 		{ name = "Flare", lines = { "#showtooltip Flare", "/cast [@cursor] Flare" } },
 		{ name = "CheetahOff", icon = "ability_mount_jungletiger", lines = { "/cancelaura Aspect of the Cheetah" } },

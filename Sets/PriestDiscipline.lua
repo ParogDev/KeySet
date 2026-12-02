@@ -5,7 +5,7 @@ ns.Sets["priest-discipline"] = {
 	id = "priest-discipline",
 	title = "Priest Discipline",
 	class = "PRIEST",
-	version = "2026-12-01.64190cf",
+	version = "2026-12-01.9196422",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -138,7 +138,7 @@ ns.Sets["priest-discipline"] = {
 		{ name = "Cure", lines = { "#showtooltip", "/cast [known:552,@mouseover,help,nodead][known:552,help,nodead][known:552,@player] Abolish Disease; [@mouseover,help,nodead][help,nodead][@player] Cure Disease" } },
 		{ name = "Shackle", lines = { "#showtooltip Shackle Undead", "/cast [@mouseover,harm,nodead][harm,nodead] Shackle Undead" } },
 		{ name = "FocusShackle", lines = { "#showtooltip Shackle Undead", "/cast [@focus] Shackle Undead" } },
-		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][harm,nodead]" } },
+		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][@target,harm,nodead]" } },
 		{ name = "Bandage", icon = "inv_misc_bandage_12", lines = { "/use [@player] item:14530", "/use [@player] item:14529", "/use [@player] item:8545", "/use [@player] item:8544", "/use [@player] item:6451", "/use [@player] item:6450", "/use [@player] item:3531", "/use [@player] item:3530", "/use [@player] item:2581", "/use [@player] item:1251" } },
 	},
 }
