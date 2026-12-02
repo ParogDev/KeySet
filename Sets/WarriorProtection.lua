@@ -5,7 +5,7 @@ ns.Sets["warrior-protection"] = {
 	id = "warrior-protection",
 	title = "Warrior Protection",
 	class = "WARRIOR",
-	version = "2026-12-01.2d250a3",
+	version = "2026-12-01.3003125",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Battle Stance page" },
@@ -147,7 +147,7 @@ ns.Sets["warrior-protection"] = {
 		{ name = "Charge", lines = { "#showtooltip Charge", "/cast [nocombat,stance:2,known:Vanguard] Charge; [nocombat,nostance:1] Battle Stance; [nocombat] Charge; [stance:1] Defensive Stance" } },
 		{ name = "Bash", lines = { "#showtooltip", "/cast [stance:3] Pummel; Shield Bash" } },
 		{ name = "FocusBash", lines = { "#showtooltip", "/cast [stance:3,@focus] Pummel; [@focus] Shield Bash" } },
-		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][harm,nodead]" } },
+		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][@target,harm,nodead]" } },
 		{ name = "Concuss", lines = { "#showtooltip Concussion Blow", "/cast [@mouseover,harm,nodead][harm,nodead] Concussion Blow" } },
 		{ name = "Taunt", lines = { "#showtooltip Taunt", "/cast [@mouseover,harm,nodead][harm,nodead] Taunt" } },
 		{ name = "Bandage", icon = "inv_misc_bandage_12", lines = { "/use [@player] item:14530", "/use [@player] item:14529", "/use [@player] item:8545", "/use [@player] item:8544", "/use [@player] item:6451", "/use [@player] item:6450", "/use [@player] item:3531", "/use [@player] item:3530", "/use [@player] item:2581", "/use [@player] item:1251" } },

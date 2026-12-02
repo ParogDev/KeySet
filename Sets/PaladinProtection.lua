@@ -5,7 +5,7 @@ ns.Sets["paladin-protection"] = {
 	id = "paladin-protection",
 	title = "Paladin Protection",
 	class = "PALADIN",
-	version = "2026-12-01.24a1c5c",
+	version = "2026-12-01.f02688d",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -114,7 +114,7 @@ ns.Sets["paladin-protection"] = {
 		{ name = "Taunt", lines = { "#showtooltip Judgement", "/cast [@mouseover,harm,nodead][harm,nodead] Judgement" } },
 		{ name = "SwiftTaunt", lines = { "#showtooltip Swift Judgement", "/cast [@mouseover,harm,nodead][harm,nodead] Swift Judgement" } },
 		{ name = "FocusHammer", lines = { "#showtooltip Hammer of Justice", "/cast [@focus] Hammer of Justice" } },
-		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][harm,nodead]" } },
+		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][@target,harm,nodead]" } },
 		{ name = "Flash", lines = { "#showtooltip Flash of Light", "/cast [@mouseover,help,nodead][help,nodead][@player] Flash of Light" } },
 		{ name = "HolyLight", lines = { "#showtooltip Holy Light", "/cast [@mouseover,help,nodead][help,nodead][@player] Holy Light" } },
 		{ name = "LayOnHands", lines = { "#showtooltip Lay on Hands", "/cast [@mouseover,help,nodead][help,nodead][@player] Lay on Hands" } },

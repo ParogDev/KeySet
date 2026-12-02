@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-01.437ffaf",
+	version = "2026-12-01.ec15379",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Stealth page" },
@@ -131,7 +131,7 @@ ns.Sets["rogue-combat"] = {
 		{ name = "Stealth", lines = { "#showtooltip Stealth", "/cast !Stealth" } },
 		{ name = "SapNearest", lines = { "#showtooltip Sap", "/cleartarget", "/targetenemyplayer", "/cast Sap" } },
 		{ name = "FocusKick", lines = { "#showtooltip Kick", "/cast [@focus] Kick" } },
-		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][harm,nodead]" } },
+		{ name = "SetFocus", icon = "ability_hunter_markedfordeath", lines = { "/focus [@mouseover,harm,nodead][@target,harm,nodead]" } },
 		{ name = "FocusBlind", lines = { "#showtooltip Blind", "/cast [@focus] Blind" } },
 		{ name = "Sap", lines = { "#showtooltip Sap", "/cast [stealth,@mouseover,harm,nodead][stealth,harm,nodead] Pick Pocket", "/cast [@mouseover,harm,nodead][harm,nodead] Sap" } },
 		{ name = "FocusSap", lines = { "#showtooltip Sap", "/cast [@focus] Sap" } },

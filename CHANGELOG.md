@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.13
+
+- `SetFocus` (Alt-F, every set) now focuses your target when no enemy is under the mouse. The
+  fallback clause had no unit, so `/focus` got an empty one and did nothing. Run `/keyset apply`
+  once to rewrite the macro.
+
 ## 0.1.12
 
 - New set `paladin-protection` for the Protection paladin: 49 keys, 44 bar slots, 13 macros.
