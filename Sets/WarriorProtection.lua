@@ -123,7 +123,7 @@ ns.Sets["warrior-protection"] = {
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "macro", name = "Bash", level = 12 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 2, kind = "macro", name = "FocusBash", level = 12 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 3, kind = "macro", name = "SetFocus", level = 1 },
-		{ bar = "MULTIACTIONBAR2BUTTON", index = 4, kind = "macro", name = "Concuss", level = 30 },
+		{ bar = "MULTIACTIONBAR2BUTTON", index = 4, kind = "macro", name = "Concuss", level = 30, spell = "Concussion Blow" },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 5, kind = "spell", names = { "Intimidating Shout" }, level = 22 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 6, kind = "macro", name = "Bandage", level = 1 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 7, kind = "macro", name = "Taunt", level = 10 },

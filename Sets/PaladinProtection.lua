@@ -92,7 +92,7 @@ ns.Sets["paladin-protection"] = {
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 5, kind = "spell", names = { "Holy Wrath" }, level = 50 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 6, kind = "macro", name = "Bandage", level = 1 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 7, kind = "macro", name = "Taunt", level = 10 },
-		{ bar = "MULTIACTIONBAR2BUTTON", index = 8, kind = "macro", name = "SwiftTaunt", level = 25 },
+		{ bar = "MULTIACTIONBAR2BUTTON", index = 8, kind = "macro", name = "SwiftTaunt", level = 25, spell = "Swift Judgement" },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 9, kind = "spell", names = { "Seal of the Crusader" }, level = 6 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 10, kind = "spell", names = { "Seal of Wisdom" }, level = 38 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 11, kind = "macro", name = "Cleanse", level = 8 },

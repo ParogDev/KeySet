@@ -267,7 +267,15 @@ function A.planSlots(set, macroPlan)
 				item.want, item.spellID = knownSpell(slot.names)
 			end
 			local haveKind, haveName = A.describeSlot(item.slot)
-			if slot.level and level < slot.level then
+			-- legacy talents hand out points early, so a talent spell can be known below its slot's level:
+			-- a known spell (or the spell a macro slot names) is placed, the level gates only what is not known
+			local known
+			if slot.kind == "spell" then
+				known = item.want ~= nil
+			elseif slot.spell then
+				known = knownSpell({ slot.spell }) ~= nil
+			end
+			if slot.level and level < slot.level and not known then
 				item.state, item.why = "level", "from level " .. slot.level
 				item.want = item.want or (slot.names and slot.names[#slot.names]) or slot.name
 				if haveKind then

@@ -24,7 +24,9 @@ Both take a set name when a class has more than one: `/keyset apply hunter-beast
    Only commands the set binds are looked at: the rest of the keyboard stays as it is. `preview` lists the keys it
    would clear.
 3. Places spells and macros on the action bar slots. A spell that is not learned yet, or that the set gives a later
-   level for, is skipped and listed. Run the command again after training and the slot is filled.
+   level for, is skipped and listed. Run the command again after training and the slot is filled. A spell you
+   already know is placed even below the set's level (a talent learned early with legacy talents), and so is a
+   macro for a talent spell you know.
 4. Lists the slots that are yours to fill (food, mount, potions).
 
 It refuses in combat and on a class the set is not for. It never presses a key or casts anything.
