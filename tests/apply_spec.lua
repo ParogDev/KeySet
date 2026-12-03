@@ -79,6 +79,46 @@ describe("KeySet apply", function()
 		assert.equal(1, again.slots.level)
 	end)
 
+	it("places a spell known below its slot's level (a legacy talent) instead of clearing it", function()
+		W.known["Aimed Shot"] = 19434 -- talent points came early: known at 10, slot is for 20
+		W.actions[4] = { "spell", 19434 } -- the user dragged it there already
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "spell", 19434 }, W.actions[4])
+		local s = A.summary(plan)
+		assert.equal(0, s.slots.clear or 0)
+		assert.equal(0, s.slots.level or 0)
+		assert.same({}, s.skipped)
+		W.actions[4] = nil
+		assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "spell", 19434 }, W.actions[4])
+	end)
+
+	it("still clears a slot below its level whose spell is not known", function()
+		W.actions[4] = { "spell", 1978 }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.actions[4])
+		assert.same({ "Action Bar 1 slot 4: Serpent Sting" }, A.summary(plan).emptied)
+	end)
+
+	it("places a macro slot below its level when the spell it names is known, and holds it when not", function()
+		set.slots[#set.slots + 1] = {
+			bar = "MULTIACTIONBAR1BUTTON",
+			index = 2,
+			kind = "macro",
+			name = "Stun",
+			level = 30,
+			spell = "Intimidation",
+		}
+		set.macros[#set.macros + 1] = { name = "Stun", lines = { "#showtooltip Intimidation", "/cast Intimidation" } }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.actions[62])
+		assert.matches("Action Bar 2 slot 2: Stun: from level 30", table.concat(A.summary(plan).skipped, "\n"))
+		W.known.Intimidation = 19577
+		plan = assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "macro", "Stun" }, W.actions[62])
+		assert.is_nil(table.concat(A.summary(plan).skipped, "\n"):find("Stun", 1, true))
+	end)
+
 	it("a preview names the slot it would empty and changes nothing", function()
 		W.actions[4] = { "spell", 3044 }
 		local plan = A.plan(set, ns.char.macros, false)
@@ -418,7 +458,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.14", st.version)
+		assert.equal("0.1.15", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -438,8 +478,17 @@ describe("KeySet command and selftest", function()
 		for id, set in pairs(ns.Sets) do
 			assert.is_nil(classes[set.class], "two sets for " .. set.class)
 			classes[set.class] = id
+			local bodies = {}
+			for _, macro in ipairs(set.macros) do
+				bodies[macro.name] = ns.Apply.bodyOf(macro)
+			end
 			for _, slot in ipairs(set.slots) do
 				assert.is_number(ns.Apply.BAR_OFFSET[slot.bar], id)
+				if slot.spell then
+					-- the spell that lifts a macro slot's level gate is one the macro casts
+					assert.equal("macro", slot.kind, id .. " " .. tostring(slot.name))
+					assert.truthy(bodies[slot.name]:find(slot.spell, 1, true), id .. " " .. slot.name)
+				end
 			end
 			for _, macro in ipairs(set.macros) do
 				assert.is_true(#ns.Apply.bodyOf(macro) <= 255, id .. " " .. macro.name)

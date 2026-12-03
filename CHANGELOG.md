@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.15
+
+- A spell you already know is placed on its slot even when you are below the level the set gives
+  for it. Legacy talents give extra points, so talent spells arrive early: a level 19 warrior with
+  Last Stand now gets it on Z instead of an empty key, and KeySet no longer clears it when you
+  drag it there yourself. A slot whose spell you don't know yet is still held empty until its level.
+- Talent macros do the same once you know their spell: Concuss (Concussion Blow), FocusStun
+  (Intimidation), ColdEvis (Cold Blood), FlurryOff (Blade Flurry), PenHeal (Penance), Spirit
+  (Divine Spirit), Infusion (Power Infusion) and SwiftTaunt (Swift Judgement). A set names that
+  spell with `spell = "<name>"` on the macro's slot.
+
 ## 0.1.14
 
 - A spell never changes key while you level, for muscle memory:
