@@ -99,7 +99,7 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "macro", name = "PetHeal", level = 12 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "spell", names = { "Call Pet" }, level = 10 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "spell", names = { "Intimidation" }, level = 30 },
-		{ bar = "MULTIACTIONBAR2BUTTON", index = 2, kind = "macro", name = "FocusStun", level = 30 },
+		{ bar = "MULTIACTIONBAR2BUTTON", index = 2, kind = "macro", name = "FocusStun", level = 30, spell = "Intimidation" },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 3, kind = "macro", name = "SetFocus", level = 1 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 4, kind = "spell", names = { "Freezing Trap" }, level = 20 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 5, kind = "macro", name = "Flare", level = 32 },
