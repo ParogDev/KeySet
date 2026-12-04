@@ -5,7 +5,7 @@ ns.Sets["paladin-protection"] = {
 	id = "paladin-protection",
 	title = "Paladin Protection",
 	class = "PALADIN",
-	version = "2026-12-03.1d84423",
+	version = "2026-12-03.79a2c67",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -111,6 +111,14 @@ ns.Sets["paladin-protection"] = {
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 12, kind = "spell", names = { "Blessing of Might", "Blessing of Kings" }, level = 4 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 1, kind = "manual", text = "Healing potion" },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 2, kind = "manual", text = "Mana potion" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 3, kind = "spell", names = { "Redemption" }, level = 12 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 4, kind = "spell", names = { "Sense Undead" }, level = 1 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 5, kind = "spell", names = { "Divine Intervention" }, level = 30 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 6, kind = "spell", names = { "Blessing of Sacrifice" }, level = 46 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 7, kind = "spell", names = { "Blessing of Wisdom" }, level = 14 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 8, kind = "spell", names = { "Frost Resistance Aura" }, level = 32 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 9, kind = "spell", names = { "Fire Resistance Aura" }, level = 36 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 10, kind = "spell", names = { "Greater Blessing of Kings" }, level = 60 },
 	},
 	macros = {
 		{ name = "Taunt", lines = { "#showtooltip Judgement", "/cast [@mouseover,harm,nodead][harm,nodead] Judgement" } },

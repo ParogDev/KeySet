@@ -5,6 +5,10 @@
 - Paladin: Divine Protection is on R from level 6 and stays there. It used to share Z with
   Templar's Bulwark and left the bars at 22, though the two are separate spells. Z is Templar's
   Bulwark only, empty until you have it.
+- Paladin: the click spells are placed on Right Action Bar 2 slots 3 to 10, with no key:
+  Redemption, Sense Undead, Divine Intervention, Blessing of Sacrifice, Blessing of Wisdom, the
+  Frost and Fire Resistance Auras and Greater Blessing of Kings. The set named them but never
+  placed them.
 
 ## 0.1.15
 
