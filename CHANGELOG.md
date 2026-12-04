@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.16
+
+- Paladin: Divine Protection is on R from level 6 and stays there. It used to share Z with
+  Templar's Bulwark and left the bars at 22, though the two are separate spells. Z is Templar's
+  Bulwark only, empty until you have it.
+
 ## 0.1.15
 
 - A spell you already know is placed on its slot even when you are below the level the set gives
