@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-01.ec15379",
+	version = "2026-12-04.bc65359",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Stealth page" },
@@ -74,7 +74,7 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "ACTIONBUTTON", index = 8, kind = "manual", text = "Leatherworking: drag from the professions book" },
 		{ bar = "ACTIONBUTTON", index = 9, kind = "manual", text = "First Aid: drag from the professions book" },
 		{ bar = "ACTIONBUTTON", index = 10, kind = "manual", text = "Cooking: drag from the professions book" },
-		{ bar = "ACTIONBUTTON", index = 11, kind = "manual", text = "Food or water" },
+		{ bar = "ACTIONBUTTON", index = 11, kind = "macro", name = "BuffFood", level = 45 },
 		{ bar = "ACTIONBUTTON", index = 12, kind = "manual", text = "Mount" },
 		{ bar = "ACTIONPAGE7BUTTON", index = 1, kind = "macro", name = "Opener", level = 14 },
 		{ bar = "ACTIONPAGE7BUTTON", index = 2, kind = "macro", name = "Stun", level = 26 },
@@ -85,7 +85,7 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "ACTIONPAGE7BUTTON", index = 8, kind = "manual", text = "Leatherworking: drag from the professions book" },
 		{ bar = "ACTIONPAGE7BUTTON", index = 9, kind = "manual", text = "First Aid: drag from the professions book" },
 		{ bar = "ACTIONPAGE7BUTTON", index = 10, kind = "manual", text = "Cooking: drag from the professions book" },
-		{ bar = "ACTIONPAGE7BUTTON", index = 11, kind = "manual", text = "Food or water" },
+		{ bar = "ACTIONPAGE7BUTTON", index = 11, kind = "macro", name = "BuffFood", level = 45 },
 		{ bar = "ACTIONPAGE7BUTTON", index = 12, kind = "manual", text = "Mount" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 1, kind = "macro", name = "Ranged", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 2, kind = "spell", names = { "Feint" }, level = 16 },
@@ -119,6 +119,7 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 1, kind = "manual", text = "Healing potion" },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 2, kind = "macro", name = "StoneMH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 3, kind = "macro", name = "StoneOH", level = 35 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 4, kind = "macro", name = "Elixir", level = 38 },
 	},
 	macros = {
 		{ name = "Ranged", lines = { "#showtooltip", "/cast [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow" } },
@@ -141,6 +142,8 @@ ns.Sets["rogue-combat"] = {
 		{ name = "PoisonOH", lines = { "#showtooltip", "/use Crippling Poison", "/use 17", "/click StaticPopup1Button1" } },
 		{ name = "StoneMH", lines = { "#showtooltip Dense Sharpening Stone", "/use Dense Sharpening Stone", "/use 16", "/click StaticPopup1Button1" } },
 		{ name = "StoneOH", lines = { "#showtooltip Dense Sharpening Stone", "/use Dense Sharpening Stone", "/use 17", "/click StaticPopup1Button1" } },
+		{ name = "BuffFood", lines = { "#showtooltip", "/use item:250069" } },
+		{ name = "Elixir", lines = { "#showtooltip", "/use item:9187" } },
 		{ name = "Bandage", icon = "inv_misc_bandage_12", lines = { "/use [@player] item:14530", "/use [@player] item:14529", "/use [@player] item:8545", "/use [@player] item:8544", "/use [@player] item:6451", "/use [@player] item:6450", "/use [@player] item:3531", "/use [@player] item:3530", "/use [@player] item:2581", "/use [@player] item:1251" } },
 	},
 }
