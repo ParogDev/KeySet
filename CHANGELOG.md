@@ -5,6 +5,8 @@
 - Rogue: the food slot on `-` (both bar pages) is the `BuffFood` macro, Flank au Poivre, so
   KeySet places it instead of leaving it to drag. Right Action Bar 2 slot 4 is the `Elixir` macro,
   Elixir of Greater Agility, with no key.
+- Rogue: the healing potion on Alt-backtick is the `Potion` macro, best potion in the bags first
+  (Superior, then Greater), so KeySet places it.
 
 ## 0.1.16
 
