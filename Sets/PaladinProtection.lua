@@ -5,7 +5,7 @@ ns.Sets["paladin-protection"] = {
 	id = "paladin-protection",
 	title = "Paladin Protection",
 	class = "PALADIN",
-	version = "2026-12-07.1bc8cd0",
+	version = "2026-12-07.5d9bad9",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },

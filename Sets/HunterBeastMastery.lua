@@ -5,7 +5,7 @@ ns.Sets["hunter-beast-mastery"] = {
 	id = "hunter-beast-mastery",
 	title = "Hunter Beast Mastery",
 	class = "HUNTER",
-	version = "2026-12-07.d39f96a",
+	version = "2026-12-07.52f0fd1",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
