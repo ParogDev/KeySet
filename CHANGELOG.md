@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.18
+
+- The mount is on Ctrl-Shift-Space on every character (hunter, paladin, priest, rogue, warrior),
+  instead of Alt-R. Apply clears Alt-R from Action Bar 1 slot 12. Plain Space still jumps.
+
 ## 0.1.17
 
 - Rogue: the food slot on `-` (both bar pages) is the `BuffFood` macro, Flank au Poivre, so

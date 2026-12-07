@@ -5,7 +5,7 @@ ns.Sets["hunter-beast-mastery"] = {
 	id = "hunter-beast-mastery",
 	title = "Hunter Beast Mastery",
 	class = "HUNTER",
-	version = "2026-12-02.d6fd1e5",
+	version = "2026-12-07.d39f96a",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
@@ -25,7 +25,7 @@ ns.Sets["hunter-beast-mastery"] = {
 		{ key = "9", command = "ACTIONBUTTON9" },
 		{ key = "0", command = "ACTIONBUTTON10" },
 		{ key = "-", command = "ACTIONBUTTON11" },
-		{ key = "ALT-R", command = "ACTIONBUTTON12" },
+		{ key = "CTRL-SHIFT-SPACE", command = "ACTIONBUTTON12" },
 		{ key = "R", command = "MULTIACTIONBAR1BUTTON1" },
 		{ key = "ALT-E", command = "MULTIACTIONBAR1BUTTON2" },
 		{ key = "SHIFT-R", command = "MULTIACTIONBAR1BUTTON3" },
