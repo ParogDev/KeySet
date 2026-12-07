@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-04.b6d1deb",
+	version = "2026-12-07.b98490a",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Stealth page" },
@@ -26,7 +26,7 @@ ns.Sets["rogue-combat"] = {
 		{ key = "9", command = "ACTIONBUTTON9" },
 		{ key = "0", command = "ACTIONBUTTON10" },
 		{ key = "-", command = "ACTIONBUTTON11" },
-		{ key = "ALT-R", command = "ACTIONBUTTON12" },
+		{ key = "CTRL-SHIFT-SPACE", command = "ACTIONBUTTON12" },
 		{ key = "R", command = "MULTIACTIONBAR1BUTTON1" },
 		{ key = "ALT-E", command = "MULTIACTIONBAR1BUTTON2" },
 		{ key = "SHIFT-R", command = "MULTIACTIONBAR1BUTTON3" },
