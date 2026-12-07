@@ -5,7 +5,7 @@ ns.Sets["priest-discipline"] = {
 	id = "priest-discipline",
 	title = "Priest Discipline",
 	class = "PRIEST",
-	version = "2026-12-07.08429db",
+	version = "2026-12-07.3bb5807",
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
