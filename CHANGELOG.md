@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.19
+
+- New set, `druid-feral`: a Feral druid from level 1 to 29. Action Bar 1 has a page for Cat Form,
+  Prowl and Bear Form, so keys 1 to 5 press that form's moves. A new set file needs a client restart.
+
 ## 0.1.18
 
 - The mount is on Ctrl-Shift-Space on every character (hunter, paladin, priest, rogue, warrior),
