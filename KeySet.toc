@@ -15,5 +15,6 @@ Sets\RogueCombat.lua
 Sets\PriestDiscipline.lua
 Sets\WarriorProtection.lua
 Sets\PaladinProtection.lua
+Sets\DruidFeral.lua
 Apply.lua
 Core.lua
