@@ -539,7 +539,30 @@ describe("KeySet command and selftest", function()
 			PRIEST = "priest-discipline",
 			WARRIOR = "warrior-protection",
 			PALADIN = "paladin-protection",
+			DRUID = "druid-feral",
 		}, classes)
+	end)
+
+	it("every shipped set starts with the same core keys", function()
+		local core = {
+			F1 = "TARGETSELF",
+			F2 = "TARGETPARTYMEMBER1",
+			F5 = "TARGETPARTYMEMBER4",
+			B = "OPENALLBAGS",
+			["CTRL-C"] = "TOGGLECHARACTER0",
+			M = "TOGGLEWORLDMAP",
+		}
+		local hunter = ns.Sets["hunter-beast-mastery"].binds
+		for id, set in pairs(ns.Sets) do
+			local head = {}
+			for i = 1, 13 do
+				head[set.binds[i].key] = set.binds[i].command
+				assert.same(hunter[i], set.binds[i], id .. " bind " .. i)
+			end
+			for key, command in pairs(core) do
+				assert.equal(command, head[key], id .. " " .. key)
+			end
+		end
 	end)
 
 	it("does nothing on a class with no set", function()
