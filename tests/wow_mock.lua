@@ -66,7 +66,12 @@ function M.install()
 	_G.date = function(fmt)
 		return os.date(fmt)
 	end
-	_G.Enum = { BindingSet = { Default = 0, Account = 1, Character = 2, Current = 3 } }
+	_G.Enum = {
+		BindingSet = { Default = 0, Account = 1, Character = 2, Current = 3 },
+		SpellBookSpellBank = { Player = 0, Pet = 1 },
+		SpellBookItemType = { None = 0, Spell = 1, FutureSpell = 2, PetAction = 3, Flyout = 4 },
+	}
+	M.book = {} -- spellbook entries: { name, spellID, subName, itemType }, one skill line
 	-- Forever has no MAX_ACCOUNT_MACROS / MAX_CHARACTER_MACROS globals (first /keyset apply in game, 0.1.0)
 	_G.MAX_ACCOUNT_MACROS = nil
 	_G.MAX_CHARACTER_MACROS = nil
@@ -95,6 +100,21 @@ function M.install()
 		end,
 		PickupSpell = function(id)
 			M.cursor = { "spell", id }
+		end,
+	}
+	_G.C_SpellBook = {
+		GetNumSpellBookSkillLines = function()
+			return 1
+		end,
+		GetSpellBookSkillLineInfo = function()
+			return { name = "General", itemIndexOffset = 0, numSpellBookItems = #M.book }
+		end,
+		GetSpellBookItemInfo = function(index, bank)
+			local e = bank == 0 and M.book[index]
+			if e then
+				names[e.spellID] = e.name
+				return { name = e.name, spellID = e.spellID, subName = e.subName, itemType = e.itemType or 1 }
+			end
 		end,
 	}
 
@@ -177,9 +197,18 @@ function M.install()
 	_G.GetCurrentBindingSet = function()
 		return M.bindingSet
 	end
+	-- A character with no set of its own starts as a copy of the account set as last saved; with none saved it
+	-- starts empty (no F1, no bags). Blizzard's Settings.SelectCharacterBindings saves the account set first for
+	-- that reason.
 	_G.LoadBindings = function(which)
 		M.loaded[#M.loaded + 1] = which
 		M.bindingSet = which
+		local from = M.saved[which] or (which == 2 and M.saved[1]) or {}
+		local copy = {}
+		for k, v in pairs(from) do
+			copy[k] = v
+		end
+		M.bindings = copy
 	end
 	_G.SaveBindings = function(which)
 		M.bindingSet = which

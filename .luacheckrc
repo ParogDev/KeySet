@@ -20,7 +20,7 @@ if ok and type(wow) == "table" then
 else
 	-- CI in this repo runs standalone: every global the addon touches must be here.
 	read_globals = {
-		"CreateFrame", "C_AddOns", "C_Spell", "C_ActionBar", "C_KeyBindings", "GetBuildInfo", "WOW_PROJECT_ID", "date",
+		"CreateFrame", "C_AddOns", "C_Spell", "C_SpellBook", "C_ActionBar", "C_KeyBindings", "GetBuildInfo", "WOW_PROJECT_ID", "date",
 		"Enum", "Constants", "UnitClass", "UnitLevel", "InCombatLockdown", "GetNumMacros", "GetMacroInfo", "GetMacroBody",
 		"GetFileIDFromPath", "CreateMacro", "EditMacro", "PickupMacro", "GetBindingAction", "GetBindingKey", "SetBinding", "SaveBindings", "LoadBindings",
 		"GetCurrentBindingSet", "GetActionInfo", "PlaceAction", "PickupAction", "ClearCursor", "GetCursorInfo",
