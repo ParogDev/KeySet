@@ -143,12 +143,64 @@ describe("KeySet apply", function()
 		assert.equal("ACTIONBUTTON1", W.bindings["1"])
 	end)
 
-	it("saves to the character's binding set and never the account's", function()
+	it("saves the set to the character's binding set, the account's left as it was", function()
 		local plan = assert(A.apply(set, ns.char.macros, false))
 		assert.is_true(plan.switched)
 		assert.same({ 2 }, W.loaded)
-		assert.is_nil(W.saved[1])
+		assert.equal("REPLY", W.saved[1].R)
 		assert.equal("MULTIACTIONBAR1BUTTON1", W.saved[2].R)
+	end)
+
+	it("starts the character's bindings as a copy of the account's, so keys the set does not touch survive", function()
+		W.bindings.F1 = "TARGETSELF"
+		W.bindings.B = "OPENALLBAGS"
+		assert(A.apply(set, ns.char.macros, false))
+		assert.equal("TARGETSELF", W.saved[2].F1)
+		assert.equal("OPENALLBAGS", W.saved[2].B)
+		assert.equal("TARGETSELF", W.bindings.F1)
+	end)
+
+	it("places the highest rank the spellbook lists, not the one a lookup by name returns", function()
+		W.book = {
+			{ name = "Serpent Sting", spellID = 1978, subName = "Rank 1" },
+			{ name = "Serpent Sting", spellID = 13549, subName = "Rank 3" },
+			{ name = "Serpent Sting", spellID = 13550, subName = "Rank 4", itemType = 2 }, -- not trained yet
+			{ name = "Serpent Sting", spellID = 13548, subName = "Rank 2" },
+		}
+		assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "spell", 13549 }, W.actions[2])
+	end)
+
+	it("swaps an older rank on the bar for the highest one and counts it", function()
+		W.book = {
+			{ name = "Serpent Sting", spellID = 1978, subName = "Rank 1" },
+			{ name = "Serpent Sting", spellID = 13549, subName = "Rank 3" },
+		}
+		W.actions[2] = { "spell", 1978 }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "spell", 13549 }, W.actions[2])
+		local s = A.summary(plan)
+		assert.equal(1, s.rankUps)
+		W.actions[2] = { "spell", 13549 }
+		local again = A.plan(set, ns.char.macros, false)
+		for _, slot in ipairs(again.slots) do
+			if slot.slot == 2 then
+				assert.equal("same", slot.state)
+			end
+		end
+	end)
+
+	it("takes a slot whose id the spellbook does not list as a rank (an override) as the same spell", function()
+		W.book = { { name = "Serpent Sting", spellID = 13549, subName = "Rank 3" } }
+		W.actions[2] = { "spell", 99999 }
+		W.spellNames[99999] = "Serpent Sting"
+		local plan = A.plan(set, ns.char.macros, false)
+		for _, slot in ipairs(plan.slots) do
+			if slot.slot == 2 then
+				assert.equal("same", slot.state)
+			end
+		end
+		assert.is_nil(A.summary(plan).rankUps)
 	end)
 
 	it("does not reload the bindings when the character already has its own", function()
@@ -458,7 +510,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.17", st.version)
+		assert.equal("0.1.20", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -500,7 +552,30 @@ describe("KeySet command and selftest", function()
 			PRIEST = "priest-discipline",
 			WARRIOR = "warrior-protection",
 			PALADIN = "paladin-protection",
+			DRUID = "druid-feral",
 		}, classes)
+	end)
+
+	it("every shipped set starts with the same core keys", function()
+		local core = {
+			F1 = "TARGETSELF",
+			F2 = "TARGETPARTYMEMBER1",
+			F5 = "TARGETPARTYMEMBER4",
+			B = "OPENALLBAGS",
+			["CTRL-C"] = "TOGGLECHARACTER0",
+			M = "TOGGLEWORLDMAP",
+		}
+		local hunter = ns.Sets["hunter-beast-mastery"].binds
+		for id, set in pairs(ns.Sets) do
+			local head = {}
+			for i = 1, 13 do
+				head[set.binds[i].key] = set.binds[i].command
+				assert.same(hunter[i], set.binds[i], id .. " bind " .. i)
+			end
+			for key, command in pairs(core) do
+				assert.equal(command, head[key], id .. " " .. key)
+			end
+		end
 	end)
 
 	it("does nothing on a class with no set", function()

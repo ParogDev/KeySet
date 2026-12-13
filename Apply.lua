@@ -195,13 +195,14 @@ function A.planBinds(set, problems)
 end
 
 -- What an action slot holds: kind ("spell", "macro", other client types) and a name to compare and print.
+-- For a spell the third value is its id, so two ranks of one spell (same name) tell apart.
 function A.describeSlot(slot)
 	local kind, id = GetActionInfo(slot)
 	if not kind then
 		return nil
 	end
 	if kind == "spell" then
-		return kind, C_Spell.GetSpellName(id) or ("spell " .. tostring(id))
+		return kind, C_Spell.GetSpellName(id) or ("spell " .. tostring(id)), id
 	end
 	if kind == "macro" then
 		return kind, C_ActionBar.GetActionText(slot) or (GetMacroInfo(id)) or "macro"
@@ -209,12 +210,59 @@ function A.describeSlot(slot)
 	return kind, kind .. " " .. tostring(id)
 end
 
--- The spell a slot should hold now: the last name in the row that the character knows.
+-- The highest rank of a spell the character knows, read from the spellbook: every rank shares the name, and
+-- C_Spell.GetSpellInfo(name) need not hand back the highest one (the druid's bars kept low ranks, 0.1.19). The entry with
+-- the highest "Rank N" subtext wins, the higher id on a tie. Nil when the spellbook API is missing or has no entry.
+-- The second return is every learned rank's id of that name (id -> true), so an older rank on a bar is told from an
+-- id the client merely reports differently (an override): only an id in that list is an older rank.
+function A.highestRank(name)
+	local book = C_SpellBook
+	local bank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
+	if not (book and bank and book.GetNumSpellBookSkillLines and book.GetSpellBookSkillLineInfo) then
+		return nil
+	end
+	local learned = Enum.SpellBookItemType and Enum.SpellBookItemType.Spell
+	local bestID, bestRank
+	local ranks = {}
+	for line = 1, book.GetNumSpellBookSkillLines() or 0 do
+		local info = book.GetSpellBookSkillLineInfo(line)
+		if info and info.itemIndexOffset and info.numSpellBookItems then
+			for index = info.itemIndexOffset + 1, info.itemIndexOffset + info.numSpellBookItems do
+				local item = book.GetSpellBookItemInfo(index, bank)
+				-- a spell the trainer has not taught yet is listed too, as a future spell: skip it
+				if item and item.name == name and item.spellID and (not learned or item.itemType == learned) then
+					ranks[item.spellID] = true
+					local rank = tonumber(type(item.subName) == "string" and item.subName:match("(%d+)") or nil) or 0
+					if not bestID or rank > bestRank or (rank == bestRank and item.spellID > bestID) then
+						bestID, bestRank = item.spellID, rank
+					end
+				end
+			end
+		end
+	end
+	return bestID, ranks
+end
+
+-- True when a bar holding spell `haveID` holds an older rank of `name` than `wantID`: both are learned ranks the
+-- spellbook lists. Any other id (an override, a fallback lookup) is taken as the same spell.
+function A.olderRank(name, haveID, wantID)
+	if haveID == nil or haveID == wantID then
+		return false
+	end
+	local _, ranks = A.highestRank(name)
+	return ranks ~= nil and ranks[haveID] == true and ranks[wantID] == true
+end
+
+-- The spell a slot should hold now: the last name in the row that the character knows, at its highest rank.
 local function knownSpell(names)
 	for i = #names, 1, -1 do
-		local info = C_Spell.GetSpellInfo(names[i])
-		if info and info.spellID then
-			return names[i], info.spellID
+		local id = A.highestRank(names[i])
+		if not id then
+			local info = C_Spell.GetSpellInfo(names[i])
+			id = info and info.spellID
+		end
+		if id then
+			return names[i], id
 		end
 	end
 end
@@ -266,7 +314,7 @@ function A.planSlots(set, macroPlan)
 			else
 				item.want, item.spellID = knownSpell(slot.names)
 			end
-			local haveKind, haveName = A.describeSlot(item.slot)
+			local haveKind, haveName, haveID = A.describeSlot(item.slot)
 			-- legacy talents hand out points early, so a talent spell can be known below its slot's level:
 			-- a known spell (or the spell a macro slot names) is placed, the level gates only what is not known
 			local known
@@ -288,8 +336,15 @@ function A.planSlots(set, macroPlan)
 				item.want = table.concat(slot.names, " or ")
 			elseif slot.kind == "macro" and MACRO_UNUSABLE[macroState[slot.name]] then
 				item.state, item.why = "nomacro", MACRO_UNUSABLE[macroState[slot.name]]
-			elseif haveKind == slot.kind and haveName == item.want then
+			elseif
+				haveKind == slot.kind
+				and haveName == item.want
+				and not (slot.kind == "spell" and A.olderRank(item.want, haveID, item.spellID))
+			then
 				item.state = "same"
+			elseif slot.kind == "spell" and haveKind == "spell" and haveName == item.want then
+				-- an older rank of the same spell: the slot takes the highest one
+				item.state, item.before, item.rankUp = "place", haveName .. " (older rank)", true
 			else
 				item.state, item.before = "place", haveName
 			end
@@ -391,8 +446,12 @@ local function executeSlots(plan)
 				PlaceAction(s.slot)
 			end
 			ClearCursor()
-			local haveKind, haveName = A.describeSlot(s.slot)
-			if haveKind ~= s.kind or haveName ~= s.want then
+			local haveKind, haveName, haveID = A.describeSlot(s.slot)
+			if
+				haveKind ~= s.kind
+				or haveName ~= s.want
+				or (s.kind == "spell" and A.olderRank(s.want, haveID, s.spellID))
+			then
 				s.state, s.why = "failed", "the client did not take it (slot holds " .. tostring(haveName) .. ")"
 			end
 			s.done = true
@@ -422,6 +481,9 @@ function A.apply(set, written, overwrite)
 	local okSet, errSet = pcall(function()
 		switched = GetCurrentBindingSet() ~= Enum.BindingSet.Character
 		if switched then
+			-- as Blizzard's Settings.SelectCharacterBindings: save the account set first, so the character set
+			-- starts as a copy of it. Loading without that save left a new druid with no F1, bags or map (0.1.19).
+			SaveBindings(Enum.BindingSet.Account)
 			LoadBindings(Enum.BindingSet.Character)
 		end
 	end)
@@ -492,6 +554,9 @@ function A.summary(plan)
 	for _, slot in ipairs(plan.slots) do
 		if slot.why then
 			s.skipped[#s.skipped + 1] = string.format("%s: %s: %s", slot.where, tostring(slot.want), slot.why)
+		end
+		if slot.rankUp then
+			s.rankUps = (s.rankUps or 0) + 1
 		end
 		if slot.state == "clear" then
 			s.emptied[#s.emptied + 1] = string.format("%s: %s", slot.where, tostring(slot.before))

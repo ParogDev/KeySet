@@ -19,14 +19,15 @@ Both take a set name when a class has more than one: `/keyset apply hunter-beast
 1. Creates the set's macros as character macros. A macro that is already right is left alone. A macro with the same
    name that KeySet did not create, or one you edited after KeySet created it, is kept and named in the output.
 2. Sets every key in the set and saves them to the character's own bindings (Character Specific Key Bindings).
-   Other characters keep theirs. The output lists each key with what it did before. A key you had on the same
+   Other characters keep theirs. On the first apply the character starts from a copy of the account's keys. The output lists each key with what it did before. A key you had on the same
    button or command before (Shift-F2 on the button the set puts on Alt-F) is cleared, so one press does one job.
    Only commands the set binds are looked at: the rest of the keyboard stays as it is. `preview` lists the keys it
    would clear.
 3. Places spells and macros on the action bar slots. A spell that is not learned yet, or that the set gives a later
    level for, is skipped and listed. Run the command again after training and the slot is filled. A spell you
    already know is placed even below the set's level (a talent learned early with legacy talents), and so is a
-   macro for a talent spell you know.
+   macro for a talent spell you know. A spell slot takes the highest rank you know, and a slot holding an older
+   rank of the same spell is swapped for it.
 4. Lists the slots that are yours to fill (food, mount, potions).
 
 It refuses in combat and on a class the set is not for. It never presses a key or casts anything.
@@ -41,6 +42,10 @@ It refuses in combat and on a class the set is not for. It never presses a key o
 | `warrior-protection` | Warrior, level 1 to 60, with a page of Action Bar 1 for each stance |
 | `paladin-protection` | Paladin, level 1 to 60 |
 | `druid-feral` | Druid, level 1 to 29, with a page of Action Bar 1 for Cat Form, Prowl and Bear Form |
+
+Every set starts with the same core keys, so they are the same on every character: F1 Target Self, F2 to F5 the
+party members, B Open All Bags, Ctrl-C the Character pane, P Spellbook, N Talents, M World Map, L Quest Log,
+O Social, K Professions. No set takes these keys for a spell.
 
 Spells are found by their English names, so the sets work on an enUS client.
 
