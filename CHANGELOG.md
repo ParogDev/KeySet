@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.20
+
+- Every set now binds the same core keys on every character: F1 Target Self, F2 to F5 the party
+  members, B Open All Bags, Ctrl-C the Character pane, P Spellbook, N Talents, M World Map, L Quest
+  Log, O Social, K Professions. No class takes them, so the druid has Target Self, its bags and
+  the Character pane again. Plain C keeps each class's spell.
+- Rogue and paladin: the PvP trinket (`Trinket2`, Action Bar 3 slot 12) moved from B to Shift-B,
+  since B opens the bags.
+- The first apply on a character keeps the account's keys. Switching to character bindings now
+  saves the account set first, so the character starts from a copy of it instead of an empty set.
+- Spell slots take the highest rank you know, and a slot holding an older rank of the same spell is
+  swapped for it.
+
 ## 0.1.19
 
 - New set, `druid-feral`: a Feral druid from level 1 to 29. Action Bar 1 has a page for Cat Form,
