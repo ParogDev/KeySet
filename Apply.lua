@@ -213,6 +213,8 @@ end
 -- The highest rank of a spell the character knows, read from the spellbook: every rank shares the name, and
 -- C_Spell.GetSpellInfo(name) need not hand back the highest one (the druid's bars kept low ranks, 0.1.19). The entry with
 -- the highest "Rank N" subtext wins, the higher id on a tie. Nil when the spellbook API is missing or has no entry.
+-- The second return is every learned rank's id of that name (id -> true), so an older rank on a bar is told from an
+-- id the client merely reports differently (an override): only an id in that list is an older rank.
 function A.highestRank(name)
 	local book = C_SpellBook
 	local bank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
@@ -221,6 +223,7 @@ function A.highestRank(name)
 	end
 	local learned = Enum.SpellBookItemType and Enum.SpellBookItemType.Spell
 	local bestID, bestRank
+	local ranks = {}
 	for line = 1, book.GetNumSpellBookSkillLines() or 0 do
 		local info = book.GetSpellBookSkillLineInfo(line)
 		if info and info.itemIndexOffset and info.numSpellBookItems then
@@ -228,6 +231,7 @@ function A.highestRank(name)
 				local item = book.GetSpellBookItemInfo(index, bank)
 				-- a spell the trainer has not taught yet is listed too, as a future spell: skip it
 				if item and item.name == name and item.spellID and (not learned or item.itemType == learned) then
+					ranks[item.spellID] = true
 					local rank = tonumber(type(item.subName) == "string" and item.subName:match("(%d+)") or nil) or 0
 					if not bestID or rank > bestRank or (rank == bestRank and item.spellID > bestID) then
 						bestID, bestRank = item.spellID, rank
@@ -236,7 +240,17 @@ function A.highestRank(name)
 			end
 		end
 	end
-	return bestID
+	return bestID, ranks
+end
+
+-- True when a bar holding spell `haveID` holds an older rank of `name` than `wantID`: both are learned ranks the
+-- spellbook lists. Any other id (an override, a fallback lookup) is taken as the same spell.
+function A.olderRank(name, haveID, wantID)
+	if haveID == nil or haveID == wantID then
+		return false
+	end
+	local _, ranks = A.highestRank(name)
+	return ranks ~= nil and ranks[haveID] == true and ranks[wantID] == true
 end
 
 -- The spell a slot should hold now: the last name in the row that the character knows, at its highest rank.
@@ -325,7 +339,7 @@ function A.planSlots(set, macroPlan)
 			elseif
 				haveKind == slot.kind
 				and haveName == item.want
-				and (slot.kind ~= "spell" or haveID == item.spellID)
+				and not (slot.kind == "spell" and A.olderRank(item.want, haveID, item.spellID))
 			then
 				item.state = "same"
 			elseif slot.kind == "spell" and haveKind == "spell" and haveName == item.want then
@@ -433,7 +447,11 @@ local function executeSlots(plan)
 			end
 			ClearCursor()
 			local haveKind, haveName, haveID = A.describeSlot(s.slot)
-			if haveKind ~= s.kind or haveName ~= s.want or (s.kind == "spell" and haveID ~= s.spellID) then
+			if
+				haveKind ~= s.kind
+				or haveName ~= s.want
+				or (s.kind == "spell" and A.olderRank(s.want, haveID, s.spellID))
+			then
 				s.state, s.why = "failed", "the client did not take it (slot holds " .. tostring(haveName) .. ")"
 			end
 			s.done = true

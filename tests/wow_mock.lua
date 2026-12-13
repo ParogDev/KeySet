@@ -71,6 +71,7 @@ function M.install()
 		SpellBookSpellBank = { Player = 0, Pet = 1 },
 		SpellBookItemType = { None = 0, Spell = 1, FutureSpell = 2, PetAction = 3, Flyout = 4 },
 	}
+	M.spellNames = {} -- id -> name for ids no lookup handed out (an override id on a bar)
 	M.book = {} -- spellbook entries: { name, spellID, subName, itemType }, one skill line
 	-- Forever has no MAX_ACCOUNT_MACROS / MAX_CHARACTER_MACROS globals (first /keyset apply in game, 0.1.0)
 	_G.MAX_ACCOUNT_MACROS = nil
@@ -96,7 +97,7 @@ function M.install()
 			end
 		end,
 		GetSpellName = function(id)
-			return names[id]
+			return names[id] or M.spellNames[id]
 		end,
 		PickupSpell = function(id)
 			M.cursor = { "spell", id }

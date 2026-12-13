@@ -190,6 +190,19 @@ describe("KeySet apply", function()
 		end
 	end)
 
+	it("takes a slot whose id the spellbook does not list as a rank (an override) as the same spell", function()
+		W.book = { { name = "Serpent Sting", spellID = 13549, subName = "Rank 3" } }
+		W.actions[2] = { "spell", 99999 }
+		W.spellNames[99999] = "Serpent Sting"
+		local plan = A.plan(set, ns.char.macros, false)
+		for _, slot in ipairs(plan.slots) do
+			if slot.slot == 2 then
+				assert.equal("same", slot.state)
+			end
+		end
+		assert.is_nil(A.summary(plan).rankUps)
+	end)
+
 	it("does not reload the bindings when the character already has its own", function()
 		W.bindingSet = 2
 		local plan = assert(A.apply(set, ns.char.macros, false))
