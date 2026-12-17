@@ -470,6 +470,87 @@ function A.refusal(set)
 	end
 end
 
+-- The core keys (docs/keybinds/core.md): the first `set.core` binds of every set, the same in each. nil and the
+-- reason when no set carries them or two sets disagree.
+function A.coreBinds(sets)
+	local binds, from
+	for id, set in pairs(sets) do
+		local n = tonumber(set.core)
+		if n and n > 0 and type(set.binds) == "table" then
+			local list = {}
+			for i = 1, n do
+				list[i] = set.binds[i]
+			end
+			if not binds then
+				binds, from = list, id
+			else
+				for i = 1, n do
+					local a, b = list[i], binds[i]
+					if #list ~= #binds or not a or not b or a.key ~= b.key or a.command ~= b.command then
+						return nil,
+							string.format("the core keys of sets '%s' and '%s' differ: regenerate the sets", from, id)
+					end
+				end
+			end
+		end
+	end
+	if not binds then
+		return nil, "no set carries the core keys (no 'core' count): regenerate the sets"
+	end
+	return binds
+end
+
+-- One string per core table: a character that has it in KeySetCharDB.core is not set again, so a key the user
+-- changes afterwards stays changed until core.md changes.
+function A.coreVersion(binds)
+	local parts = {}
+	for i, b in ipairs(binds) do
+		parts[i] = b.key .. "=" .. b.command
+	end
+	return table.concat(parts, ";")
+end
+
+-- Sets the core keys on this character, whatever its class and whether or not /keyset apply ever ran: in the
+-- binding set it uses now, the account's when it has none of its own. `char` is KeySetCharDB. Returns a result
+-- for the selftest: state done (already set), applied, combat (try after the fight) or broken (why).
+function A.applyCore(sets, char)
+	local binds, why = A.coreBinds(sets)
+	if not binds then
+		return { state = "broken", why = why }
+	end
+	local version = A.coreVersion(binds)
+	if char.core == version then
+		return { state = "done" }
+	end
+	if InCombatLockdown() then
+		return { state = "combat" }
+	end
+	local which = GetCurrentBindingSet()
+	local changed, failed = {}, {}
+	for _, b in ipairs(binds) do
+		if GetBindingAction(b.key) ~= b.command then
+			SetBinding(b.key, b.command, C_KeyBindings.GetBindingContextForAction(b.command))
+			if GetBindingAction(b.key) == b.command then
+				changed[#changed + 1] = b.key
+			else
+				failed[#failed + 1] = b.key
+			end
+		end
+	end
+	if #changed > 0 then
+		SaveBindings(which)
+	end
+	if #failed == 0 then
+		char.core = version
+	end
+	return {
+		state = "applied",
+		changed = changed,
+		failed = failed,
+		bindingSet = which == Enum.BindingSet.Account and "account" or "character",
+	}
+end
+
 -- Applies the set. Returns the executed plan, or nil and the reason. `written` (name -> body KeySet last wrote)
 -- is updated in place. The bindings go to the character's own set, never the account's.
 function A.apply(set, written, overwrite)

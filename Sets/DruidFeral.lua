@@ -6,6 +6,7 @@ ns.Sets["druid-feral"] = {
 	title = "Druid Feral",
 	class = "DRUID",
 	version = "2026-12-14.6499829",
+	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Cat Form page" },

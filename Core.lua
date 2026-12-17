@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.1.20"
+ns.VERSION = "0.1.21"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -59,6 +59,8 @@ function selftest.snapshot(phase)
 		-- the last /keyset apply or preview of this session, else the last apply this character saved
 		lastApply = selftest.lastApply or ns.char.lastApply,
 		lastError = selftest.lastError,
+		-- the core keys at this login: done, applied (with the keys changed), combat or broken (why)
+		core = selftest.core,
 	}
 	return ns.db.selftest
 end
@@ -157,8 +159,47 @@ end
 
 local frame = CreateFrame("Frame")
 ns.frame = frame
+
+-- The core keys on every character at login, a class with no set included; once per core table, so a key the
+-- user changes later stays changed. In combat it waits for the fight to end.
+local coreSettled = false
+function ns.runCore()
+	if coreSettled then
+		return selftest.core
+	end
+	local ok, result = pcall(A.applyCore, ns.Sets, ns.char)
+	if not ok then
+		result = { state = "broken", why = tostring(result) }
+	end
+	result.at = date("%Y-%m-%d %H:%M:%S")
+	selftest.core = result
+	if result.state == "combat" then
+		frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		return result
+	end
+	coreSettled = true
+	if result.state == "broken" then
+		say("KeySet: core keys not set: " .. tostring(result.why))
+	elseif result.state == "applied" then
+		if #result.changed > 0 then
+			say(
+				string.format(
+					"KeySet: core keys set on this character (%s bindings): %s",
+					result.bindingSet,
+					table.concat(result.changed, ", ")
+				)
+			)
+		end
+		if #result.failed > 0 then
+			say("KeySet: the client refused these core keys: " .. table.concat(result.failed, ", "))
+		end
+	end
+	return result
+end
+
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("PLAYER_LOGOUT")
 frame:SetScript("OnEvent", function(_, event, ...)
 	if event == "ADDON_LOADED" then
@@ -168,6 +209,8 @@ frame:SetScript("OnEvent", function(_, event, ...)
 	elseif event == "PLAYER_LOGIN" then
 		selftest.loadedAt = date("%Y-%m-%d %H:%M:%S")
 		selftest.snapshot("login")
+	elseif event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_REGEN_ENABLED" then
+		ns.runCore()
 	elseif event == "PLAYER_LOGOUT" then
 		selftest.snapshot("logout")
 	end

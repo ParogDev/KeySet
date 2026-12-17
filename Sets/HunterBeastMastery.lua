@@ -6,6 +6,7 @@ ns.Sets["hunter-beast-mastery"] = {
 	title = "Hunter Beast Mastery",
 	class = "HUNTER",
 	version = "2026-12-13.181c41b",
+	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
