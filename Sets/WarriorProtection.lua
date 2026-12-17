@@ -6,6 +6,7 @@ ns.Sets["warrior-protection"] = {
 	title = "Warrior Protection",
 	class = "WARRIOR",
 	version = "2026-12-13.e0171f0",
+	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Battle Stance page" },

@@ -510,7 +510,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.20", st.version)
+		assert.equal("0.1.21", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -576,6 +576,67 @@ describe("KeySet command and selftest", function()
 				assert.equal(command, head[key], id .. " " .. key)
 			end
 		end
+	end)
+
+	it("sets the core keys at login on a class with no set, in the account set it uses, once", function()
+		W.class = "MAGE"
+		W.bindingSet = 1
+		W.bindings = { F1 = "NONE", C = "TOGGLECHARACTER0", ["1"] = "ACTIONBUTTON1" }
+		W.fire("PLAYER_ENTERING_WORLD")
+		assert.equal("TARGETSELF", W.bindings.F1)
+		assert.equal("TOGGLECHARACTER0", W.bindings["CTRL-C"])
+		assert.equal("TOGGLECHARACTER0", W.bindings.C)
+		assert.equal("OPENALLBAGS", W.bindings.B)
+		assert.equal("ACTIONBUTTON1", W.bindings["1"])
+		assert.equal("TARGETSELF", W.saved[1].F1)
+		assert.is_nil(W.saved[2])
+		assert.matches("core keys set on this character %(account bindings%): F1, F2", W.chat[1])
+		W.fire("PLAYER_LOGOUT")
+		local st = KeySetDB.selftest
+		assert.equal("applied", st.core.state)
+		assert.equal(13, #st.core.changed)
+		assert.same({}, st.core.failed)
+		assert.is_string(KeySetCharDB.core)
+		-- a key the user changes afterwards stays changed at the next login
+		W.bindings.F1 = "NONE"
+		local again = W.loadAddon(".") -- KeySetCharDB carries over, as SavedVariables do
+		W.fire("PLAYER_ENTERING_WORLD")
+		assert.equal("NONE", W.bindings.F1)
+		assert.equal("done", again.selftest.core.state)
+	end)
+
+	it("sets only the core keys that are missing, on a character applied before them", function()
+		W.bindingSet = 2
+		W.bindings = { F1 = "NONE", F2 = "MULTIACTIONBAR1BUTTON2", B = "OPENALLBAGS" }
+		local result = ns.runCore()
+		assert.equal("character", result.bindingSet)
+		assert.equal("TARGETPARTYMEMBER1", W.bindings.F2)
+		assert.is_nil(table.concat(result.changed, ","):find("^B,"))
+		assert.equal(12, #result.changed)
+		assert.equal("TARGETSELF", W.saved[2].F1)
+	end)
+
+	it("waits for the end of combat, and names a key the client refused", function()
+		W.combat = true
+		W.refuseKey["CTRL-C"] = true
+		W.fire("PLAYER_ENTERING_WORLD")
+		assert.equal("combat", ns.selftest.core.state)
+		assert.is_nil(W.bindings.F1)
+		W.combat = false
+		W.fire("PLAYER_REGEN_ENABLED")
+		assert.equal("TARGETSELF", W.bindings.F1)
+		assert.same({ "CTRL-C" }, ns.selftest.core.failed)
+		assert.matches("refused these core keys: CTRL%-C", W.chat[#W.chat])
+		-- not marked done, so the next login tries again
+		assert.is_nil(KeySetCharDB.core)
+	end)
+
+	it("names sets whose core keys differ, and sets nothing", function()
+		ns.Sets["rogue-combat"].binds[1] = { key = "F1", command = "TARGETPARTYMEMBER1" }
+		local result = ns.runCore()
+		assert.equal("broken", result.state)
+		assert.matches("core keys of sets .* differ", result.why)
+		assert.same({}, W.bindings)
 	end)
 
 	it("does nothing on a class with no set", function()

@@ -6,6 +6,7 @@ ns.Sets["priest-discipline"] = {
 	title = "Priest Discipline",
 	class = "PRIEST",
 	version = "2026-12-13.0973229",
+	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.21
+
+- The core keys (F1 to F5, B, Ctrl-C, P, N, M, L, O, K) are now set on every character when it
+  logs in, without `/keyset apply`. Before, they only reached a character that ran apply after
+  0.1.20, so characters applied earlier, and classes with no set, still had F1 unbound and no
+  Ctrl-C. A character on account bindings gets them in the account set.
+- This happens once per version of the core keys: a key you change by hand afterwards stays
+  changed. In combat it waits for the fight to end. Chat names the keys it set.
+
 ## 0.1.20
 
 - Every set now binds the same core keys on every character: F1 Target Self, F2 to F5 the party

@@ -6,6 +6,7 @@ ns.Sets["paladin-protection"] = {
 	title = "Paladin Protection",
 	class = "PALADIN",
 	version = "2026-12-13.6d16e75",
+	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
