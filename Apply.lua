@@ -96,8 +96,10 @@ end
 
 -- States: same, create, update (with a note when it replaces something), account (an identical account macro is
 -- used), kept (KeySet made it and the user edited it since), foreign (same name, not KeySet's), full (no slot),
--- nolimit (the client does not say how many macros it holds, so none is touched).
-function A.planMacros(set, written, overwrite, problems)
+-- nolimit (the client does not say how many macros it holds, so none is touched), delete (a character macro KeySet
+-- wrote that no set of this class names any more, still as KeySet wrote it: it goes first and frees its slot).
+-- `sets` (id -> set, optional) are every set: a macro another set of this class names (the other spec's) stays.
+function A.planMacros(set, written, overwrite, problems, sets)
 	local out = {}
 	local _, maxChar, broken = A.macroLimits()
 	if broken then
@@ -109,6 +111,31 @@ function A.planMacros(set, written, overwrite, problems)
 	end
 	local _, numChar = GetNumMacros()
 	local free = maxChar - (numChar or 0)
+	local named = {}
+	for _, other in pairs(sets or {}) do
+		if other.class == set.class then
+			for _, macro in ipairs(other.macros) do
+				named[macro.name] = true
+			end
+		end
+	end
+	for _, macro in ipairs(set.macros) do
+		named[macro.name] = true
+	end
+	local stale = {}
+	for name in pairs(written) do
+		if not named[name] then
+			stale[#stale + 1] = name
+		end
+	end
+	table.sort(stale)
+	for _, name in ipairs(stale) do
+		local charIndex = A.findMacro(name)
+		if charIndex and A.sameText(GetMacroBody(charIndex)) == A.sameText(written[name]) then
+			out[#out + 1] = { name = name, state = "delete", note = "deleted: KeySet made it and no set uses it now" }
+			free = free + 1
+		end
+	end
 	for _, macro in ipairs(set.macros) do
 		local body = bodyOf(macro)
 		local icon, iconBroken = A.macroIcon(macro)
@@ -274,8 +301,17 @@ local MACRO_UNUSABLE = {
 	nolimit = "the client's macro limits are unknown, so no macro was made",
 }
 
--- States: same, place, clear (reserved for a later level, holds a leftover), manual (the user places it), level,
--- unlearned, nomacro, nobar.
+-- What sits in a slot the set cannot fill now (a spell not learned, a macro that could not be made, a reserved
+-- key) is a leftover, and goes: a key waits empty for its spell. The slot keeps it only when it already holds
+-- what the set names.
+local function clearLeftover(item, haveKind, haveName)
+	if haveKind and not (haveKind == item.kind and haveName == item.want) then
+		item.state, item.before = "clear", haveName or haveKind
+	end
+end
+
+-- States: same, place, clear (holds a leftover the set cannot replace now, or a slot of the set's bars it leaves
+-- empty), manual (the user places it), level, unlearned, nomacro, nobar.
 function A.planSlots(set, macroPlan)
 	local macroState = {}
 	for _, m in ipairs(macroPlan) do
@@ -307,6 +343,14 @@ function A.planSlots(set, macroPlan)
 			item.state, item.why = "nobar", "bar " .. slot.bar .. " has no known action slots"
 		elseif slot.kind == "manual" then
 			item.state, item.want = "manual", slot.text
+			if type(slot.text) == "string" and slot.text:lower():find("^reserved") then
+				-- a key kept for a spell to come holds nothing until then
+				item.slot = offset + slot.index
+				local haveKind, haveName = A.describeSlot(item.slot)
+				if haveKind then
+					item.state, item.before, item.why = "clear", haveName or haveKind, "kept empty for it"
+				end
+			end
 		else
 			item.slot = offset + slot.index
 			if slot.kind == "macro" then
@@ -334,8 +378,17 @@ function A.planSlots(set, macroPlan)
 			elseif slot.kind == "spell" and not item.want then
 				item.state, item.why = "unlearned", "not learned yet"
 				item.want = table.concat(slot.names, " or ")
+				-- a slot already holding one of the row's spells keeps it (the spellbook lookup may lag the bar)
+				local mine = false
+				for _, name in ipairs(slot.names) do
+					mine = mine or (haveKind == "spell" and haveName == name)
+				end
+				if not mine then
+					clearLeftover(item, haveKind, haveName)
+				end
 			elseif slot.kind == "macro" and MACRO_UNUSABLE[macroState[slot.name]] then
 				item.state, item.why = "nomacro", MACRO_UNUSABLE[macroState[slot.name]]
+				clearLeftover(item, haveKind, haveName)
 			elseif
 				haveKind == slot.kind
 				and haveName == item.want
@@ -351,6 +404,28 @@ function A.planSlots(set, macroPlan)
 		end
 		out[#out + 1] = item
 	end
+	-- the set owns its bars whole: a slot it names nothing for is emptied, so an older layout leaves nothing behind
+	local named = {}
+	for _, slot in ipairs(set.slots) do
+		named[slot.bar .. slot.index] = true
+	end
+	for _, bar in ipairs(set.bars) do
+		local offset = A.BAR_OFFSET[bar.prefix]
+		for index = 1, offset and 12 or 0 do
+			if not named[bar.prefix .. index] then
+				local haveKind, haveName = A.describeSlot(offset + index)
+				if haveKind then
+					local key = keys[bar.prefix .. index]
+					out[#out + 1] = {
+						where = string.format("%s slot %d%s", bar.label, index, key and (" (" .. key .. ")") or ""),
+						slot = offset + index,
+						state = "clear",
+						before = haveName or haveKind,
+					}
+				end
+			end
+		end
+	end
 	return out
 end
 
@@ -364,10 +439,11 @@ local function part(plan, label, fn, ...)
 	plan.problems[#plan.problems + 1] = string.format("%s stopped: %s", label, tostring(result))
 end
 
-function A.plan(set, written, overwrite)
+-- `sets` (id -> set, optional): every set, so a macro the other spec's set names is not taken for a stale one.
+function A.plan(set, written, overwrite, sets)
 	local plan = { set = set, problems = {} }
 	plan.binds = part(plan, "Keys (reading)", A.planBinds, set, plan.problems) or {}
-	plan.macros = part(plan, "Macros (reading)", A.planMacros, set, written, overwrite, plan.problems) or {}
+	plan.macros = part(plan, "Macros (reading)", A.planMacros, set, written, overwrite, plan.problems, sets) or {}
 	plan.slots = part(plan, "Bars (reading)", A.planSlots, set, plan.macros) or {}
 	return plan
 end
@@ -383,7 +459,18 @@ end
 
 local function executeMacros(plan, written)
 	for _, m in ipairs(plan.macros) do
-		if m.state == "create" then
+		if m.state == "delete" then
+			-- the delete rows come first, so the creates after them find the slots they free
+			local index = A.findMacro(m.name)
+			if index then
+				DeleteMacro(index)
+			end
+			if A.findMacro(m.name) then
+				m.state = "failed"
+			else
+				written[m.name] = nil
+			end
+		elseif m.state == "create" then
 			if CreateMacro(m.name, m.icon or MACRO_ICON, m.body, true) then
 				written[m.name] = m.body
 			else
@@ -553,7 +640,7 @@ end
 
 -- Applies the set. Returns the executed plan, or nil and the reason. `written` (name -> body KeySet last wrote)
 -- is updated in place. The bindings go to the character's own set, never the account's.
-function A.apply(set, written, overwrite)
+function A.apply(set, written, overwrite, sets)
 	local why = A.refusal(set)
 	if why then
 		return nil, why
@@ -568,7 +655,7 @@ function A.apply(set, written, overwrite)
 			LoadBindings(Enum.BindingSet.Character)
 		end
 	end)
-	local plan = A.plan(set, written, overwrite)
+	local plan = A.plan(set, written, overwrite, sets)
 	plan.switched = switched
 	if okSet then
 		part(plan, "Keys", executeBinds, plan)
@@ -578,7 +665,7 @@ function A.apply(set, written, overwrite)
 	failRest(plan.binds, { set = true, clear = true })
 	-- macros before the slots: a slot is found by macro name once every macro exists
 	part(plan, "Macros", executeMacros, plan, written)
-	failRest(plan.macros, { create = true, update = true })
+	failRest(plan.macros, { create = true, update = true, delete = true })
 	for _, s in ipairs(plan.slots) do
 		if s.kind == "macro" and s.state == "place" then
 			for _, m in ipairs(plan.macros) do
@@ -626,14 +713,25 @@ function A.summary(plan)
 		-- a part that could not run on this client, with the API or constant that was missing
 		problems = plan.problems,
 	}
-	for _, state in ipairs({ "create", "update", "same", "account", "kept", "foreign", "full", "failed", "nolimit" }) do
+	for _, state in ipairs({
+		"create",
+		"update",
+		"delete",
+		"same",
+		"account",
+		"kept",
+		"foreign",
+		"full",
+		"failed",
+		"nolimit",
+	}) do
 		s.macros[state] = count(plan.macros, state)
 	end
 	for _, state in ipairs({ "place", "clear", "same", "manual", "level", "unlearned", "nomacro", "nobar", "failed" }) do
 		s.slots[state] = count(plan.slots, state)
 	end
 	for _, slot in ipairs(plan.slots) do
-		if slot.why then
+		if slot.why and slot.state ~= "clear" then
 			s.skipped[#s.skipped + 1] = string.format("%s: %s: %s", slot.where, tostring(slot.want), slot.why)
 		end
 		if slot.rankUp then
@@ -699,15 +797,20 @@ function A.report(plan)
 		end
 	end
 	add(
-		"  Macros: %d %s, %d %s, %d already right.",
+		"  Macros: %d %s, %d %s, %d %s, %d already right.",
 		s.macros.create,
 		did and "created" or "to create",
 		s.macros.update,
 		did and "updated" or "to update",
+		s.macros.delete,
+		did and "deleted" or "to delete",
 		s.macros.same
 	)
 	for _, m in ipairs(plan.macros) do
 		local line = m.note or MACRO_LINE[m.state]
+		if m.state == "delete" and not did then
+			line = "to delete: KeySet made it and no set uses it now"
+		end
 		if line then
 			add("    %s: %s", m.name, line)
 		end
@@ -723,8 +826,10 @@ function A.report(plan)
 	for _, slot in ipairs(plan.slots) do
 		if slot.state == "place" and slot.before then
 			add("    %s: %s -> %s", slot.where, slot.before, slot.want)
+		elseif slot.state == "clear" and slot.want then
+			add("    %s: %s -> empty until %s (%s)", slot.where, slot.before, tostring(slot.want), tostring(slot.why))
 		elseif slot.state == "clear" then
-			add("    %s: %s -> empty until %s (%s)", slot.where, slot.before, tostring(slot.want), slot.why)
+			add("    %s: %s -> empty (the set leaves it empty)", slot.where, slot.before)
 		end
 	end
 	if #s.skipped > 0 then

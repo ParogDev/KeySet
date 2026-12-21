@@ -37,6 +37,7 @@ function M.install()
 	M.loaded = {}
 	M.actions = {} -- slot -> { kind, id }
 	M.cursor = nil
+	M.specGroup = 1 -- C_SpecializationInfo.GetActiveSpecGroup
 	M.refuseKey = {} -- key -> true: SetBinding does nothing
 	M.refuseMacro = {}
 	M.bodyTail = "" -- what GetMacroBody adds after the stored body
@@ -165,6 +166,15 @@ function M.install()
 		end
 		return index
 	end
+	_G.DeleteMacro = function(index)
+		local list, i = macroList(index)
+		table.remove(list, i)
+	end
+	_G.C_SpecializationInfo = {
+		GetActiveSpecGroup = function()
+			return M.specGroup
+		end,
+	}
 	_G.PickupMacro = function(index)
 		local list, i = macroList(index)
 		if list[i] then
@@ -264,6 +274,7 @@ function M.loadAddon(dir, sets)
 		table.insert(files, 1, "Sets/PaladinProtection.lua")
 		table.insert(files, 1, "Sets/WarriorProtection.lua")
 		table.insert(files, 1, "Sets/PriestDiscipline.lua")
+		table.insert(files, 1, "Sets/RogueDeathmark.lua")
 		table.insert(files, 1, "Sets/RogueCombat.lua")
 		table.insert(files, 1, "Sets/HunterBeastMastery.lua")
 	end
