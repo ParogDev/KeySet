@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- Rogue, both specs: Right Action Bar 2 slots 5 to 12, under the Elixir, are all yours for poison
+  items. 0.2.1 kept only slots 5 and 6 and emptied the poisons below them; apply now leaves all
+  eight alone, filled or not. The poison slots say "drag the poison items from your bags" (they
+  are items, not spells from the professions book).
+
 ## 0.2.1
 
 - Rogue, both specs: Garrote on Shift-T, a plain spell off Action Bar 1, so it works in and out of
