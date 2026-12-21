@@ -152,6 +152,12 @@ local function run(doApply, id, overwrite)
 	selftest.lastApply = summary
 	if doApply then
 		ns.char.lastApply = summary
+		-- each spec has its own bars: keep the last apply of each, so both can be checked after one /reload
+		local group = ns.activeSpec()
+		if group then
+			ns.char.lastApplyBySpec = ns.char.lastApplyBySpec or {}
+			ns.char.lastApplyBySpec[group] = summary
+		end
 	end
 	return plan
 end
