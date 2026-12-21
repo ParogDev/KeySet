@@ -608,6 +608,21 @@ describe("KeySet command and selftest", function()
 		assert.matches("active spec is unknown", why)
 	end)
 
+	it("keeps every poison the user put on Right Action Bar 2 below the Elixir, in both rogue sets", function()
+		W.class = "ROGUE"
+		W.level = 60
+		for _, id in ipairs({ "rogue-combat", "rogue-deathmark" }) do
+			-- Right Action Bar 2 is action slots 37 to 48; slots 5 to 12 hold the user's poison items
+			for index = 5, 12 do
+				W.actions[36 + index] = { "item", 6947 + index }
+			end
+			assert(ns.Apply.apply(ns.Sets[id], ns.char.macros, false))
+			for index = 5, 12 do
+				assert.same({ "item", 6947 + index }, W.actions[36 + index], id .. " slot " .. index)
+			end
+		end
+	end)
+
 	it("preview changes nothing; apply does and records it for the selftest", function()
 		SlashCmdList.KEYSET("preview")
 		assert.same({}, W.bindings)

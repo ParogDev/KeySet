@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-21.b0b92d3",
+	version = "2026-12-21.da26ea0",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 1, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -135,8 +135,14 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 2, kind = "macro", name = "StoneMH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 3, kind = "macro", name = "StoneOH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 4, kind = "macro", name = "Elixir", level = 38 },
-		{ bar = "MULTIACTIONBAR4BUTTON", index = 5, kind = "manual", text = "Main hand poison: drag from the professions book" },
-		{ bar = "MULTIACTIONBAR4BUTTON", index = 6, kind = "manual", text = "Off hand poison: drag from the professions book" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 5, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 6, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 7, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 8, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 9, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 10, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 11, kind = "manual", text = "Poisons: drag the poison items from your bags" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 12, kind = "manual", text = "Poisons: drag the poison items from your bags" },
 	},
 	macros = {
 		{ name = "Ranged", lines = { "#showtooltip", "/cast [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow" } },
