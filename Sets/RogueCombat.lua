@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-20.6520cdf",
+	version = "2026-12-21.b0b92d3",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 1, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -109,8 +109,8 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 5, kind = "spell", names = { "Evasion" }, level = 8 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 6, kind = "spell", names = { "Gouge" }, level = 6 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 7, kind = "spell", names = { "Kidney Shot" }, level = 30 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "macro", name = "PoisonMH", level = 20 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "macro", name = "PoisonOH", level = 20 },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "manual", text = "Reserved: a rogue upkeep spell" },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "spell", names = { "Garrote" }, level = 14 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "spell", names = { "Kick" }, level = 12 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 2, kind = "macro", name = "FocusKick", level = 12 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 3, kind = "macro", name = "SetFocus", level = 1 },
@@ -135,6 +135,8 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 2, kind = "macro", name = "StoneMH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 3, kind = "macro", name = "StoneOH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 4, kind = "macro", name = "Elixir", level = 38 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 5, kind = "manual", text = "Main hand poison: drag from the professions book" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 6, kind = "manual", text = "Off hand poison: drag from the professions book" },
 	},
 	macros = {
 		{ name = "Ranged", lines = { "#showtooltip", "/cast [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow" } },
@@ -154,8 +156,6 @@ ns.Sets["rogue-combat"] = {
 		{ name = "Burst", lines = { "#showtooltip Blade Flurry", "/cast Blood Fury", "/cast Blade Flurry" } },
 		{ name = "ColdEvis", lines = { "#showtooltip Eviscerate", "/cast [known:Cold Blood] Cold Blood", "/cast Eviscerate" } },
 		{ name = "FlurryOff", icon = "ability_warrior_punishingblow", lines = { "/cancelaura Blade Flurry" } },
-		{ name = "PoisonMH", lines = { "#showtooltip", "/use Instant Poison IV", "/use 16", "/click StaticPopup1Button1" } },
-		{ name = "PoisonOH", lines = { "#showtooltip", "/use Crippling Poison", "/use 17", "/click StaticPopup1Button1" } },
 		{ name = "StoneMH", lines = { "#showtooltip Dense Sharpening Stone", "/use Dense Sharpening Stone", "/use 16", "/click StaticPopup1Button1" } },
 		{ name = "StoneOH", lines = { "#showtooltip Dense Sharpening Stone", "/use Dense Sharpening Stone", "/use 17", "/click StaticPopup1Button1" } },
 		{ name = "Potion", lines = { "#showtooltip", "/use item:3928", "/use item:1710" } },
