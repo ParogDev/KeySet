@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-21.da26ea0",
+	version = "2026-12-21.c5f6e3c",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 1, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -70,6 +70,7 @@ ns.Sets["rogue-combat"] = {
 		{ key = "SHIFT-Z", command = "MULTIACTIONBAR3BUTTON7" },
 		{ key = "ALT-Z", command = "MULTIACTIONBAR3BUTTON8" },
 		{ key = "X", command = "MULTIACTIONBAR3BUTTON9" },
+		{ key = "ALT-BUTTON3", command = "MULTIACTIONBAR3BUTTON10" },
 		{ key = "CTRL-2", command = "MULTIACTIONBAR3BUTTON12" },
 		{ key = "ALT-`", command = "MULTIACTIONBAR4BUTTON1" },
 		{ key = "ALT-1", command = "RAIDTARGET8" },
@@ -130,6 +131,7 @@ ns.Sets["rogue-combat"] = {
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 7, kind = "spell", names = { "Sprint" }, level = 10 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 8, kind = "spell", names = { "Shatter Curse" }, level = 1 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 9, kind = "macro", name = "Stealth", level = 1 },
+		{ bar = "MULTIACTIONBAR3BUTTON", index = 10, kind = "spell", names = { "Pick Lock" }, level = 1 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 12, kind = "macro", name = "FlurryOff", level = 31, spell = "Blade Flurry" },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 1, kind = "macro", name = "Potion", level = 1 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 2, kind = "macro", name = "StoneMH", level = 35 },

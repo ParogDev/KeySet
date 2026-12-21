@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Rogue, both specs: Pick Lock on Alt-middle mouse (Right Action Bar 1 slot 10). Press it, then
+  left-click the lock: in the world, in the bags or in the trade window.
+
 ## 0.2.2
 
 - Rogue, both specs: Right Action Bar 2 slots 5 to 12, under the Elixir, are all yours for poison
