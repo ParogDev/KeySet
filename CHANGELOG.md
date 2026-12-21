@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0
+
+- Dual spec. A class can have one set per spec group (`spec = 1` or `2` in the set). `/keyset apply`
+  picks the set of the spec you are in (`C_SpecializationInfo.GetActiveSpecGroup`); naming a set
+  still works. Each spec has its own bars, so run it once in each spec. The rogue has two sets:
+  Combat (spec 1) and Death Mark (spec 2, new), with the same keys and macros.
+- The set owns its bars. Apply now empties a slot that holds something the set can't put there
+  yet (a spell not learned, a macro it could not make, a key marked "Reserved"), and every slot of
+  the set's bars that the set leaves empty. The preview lists each one before anything moves.
+- Macros KeySet made that no set of the class uses any more are deleted, when they are still as
+  KeySet wrote them. On the rogue, four old ones filled the 30 character macro slots, so `Potion`,
+  `Burst`, `BuffFood` and `Elixir` were never made and their keys did nothing.
+- Rogue: the `Opener` macro is Pick Pocket, then Garrote. It no longer tries Ambush when an
+  off-hand dagger is worn.
+
 ## 0.1.21
 
 - The core keys (F1 to F5, B, Ctrl-C, P, N, M, L, O, K) are now set on every character when it

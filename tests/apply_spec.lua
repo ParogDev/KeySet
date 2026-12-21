@@ -469,6 +469,87 @@ describe("KeySet apply", function()
 		assert.matches("GetBindingKey missing", table.concat(plan.problems, "\n"))
 	end)
 
+	it("empties a slot of its bars the set names nothing for, and leaves other bars alone", function()
+		W.actions[5] = { "spell", 3044 } -- Action Bar 1 slot 5: not in the set
+		W.actions[70] = { "macro", "Old" } -- Action Bar 2 slot 10
+		W.actions[30] = { "spell", 1978 } -- Right Action Bar 1: not a bar of the set
+		local preview = A.plan(set, ns.char.macros, false)
+		assert.same({ "spell", 3044 }, W.actions[5])
+		local text = table.concat(A.report(preview), "\n")
+		assert.matches("Action Bar 1 slot 5: Arcane Shot %-> empty %(the set leaves it empty%)", text)
+		assert.matches("Action Bar 2 slot 10: Old %-> empty", text)
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.actions[5])
+		assert.is_nil(W.actions[70])
+		assert.same({ "spell", 1978 }, W.actions[30])
+		assert.equal(2, A.summary(plan).slots.clear)
+		assert.is_nil(W.cursor)
+	end)
+
+	it("empties a slot whose spell is not learned when it holds something else", function()
+		W.known["Serpent Sting"] = nil
+		W.actions[2] = { "spell", 3044 }
+		local plan = assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.actions[2])
+		assert.matches(
+			"Action Bar 1 slot 2: [^\n]- %-> empty until Serpent Sting %(not learned yet%)",
+			table.concat(A.report(plan), "\n")
+		)
+	end)
+
+	it("empties a macro slot whose macro could not be made, unless it already holds that macro", function()
+		for i = 1, 30 do
+			W.macros.char[i] = { name = string.format("A%02d", i), body = "" }
+		end
+		W.actions[1] = { "spell", 3044 }
+		W.actions[61] = { "macro", "Mark" }
+		local s = A.summary(assert(A.apply(set, ns.char.macros, false)))
+		assert.equal(2, s.macros.full)
+		assert.is_nil(W.actions[1])
+		assert.same({ "macro", "Mark" }, W.actions[61])
+		assert.equal(1, s.slots.nomacro)
+	end)
+
+	it("empties a reserved slot that holds something, and leaves the mount slot alone", function()
+		set.slots[#set.slots + 1] =
+			{ bar = "ACTIONBUTTON", index = 6, kind = "manual", text = "Reserved: the next cooldown" }
+		W.actions[6] = { "spell", 3044 }
+		W.actions[12] = { "spell", 1978 }
+		assert(A.apply(set, ns.char.macros, false))
+		assert.is_nil(W.actions[6])
+		assert.same({ "spell", 1978 }, W.actions[12])
+	end)
+
+	it("deletes a macro it made that no set of the class uses, untouched, so a new one fits", function()
+		for i = 1, 29 do
+			W.macros.char[i] = { name = string.format("A%02d", i), body = "" }
+		end
+		W.macros.char[30] = { name = "Gone", body = "/cast Gone" }
+		W.macros.char[29] = { name = "Edited", body = "/cast Mine" }
+		W.macros.char[28] = { name = "Other", body = "/cast Other" }
+		ns.char.macros.Gone = "/cast Gone"
+		ns.char.macros.Edited = "/cast Edited"
+		ns.char.macros.Other = "/cast Other"
+		local other =
+			{ id = "other-spec", class = "HUNTER", macros = { { name = "Other", lines = { "/cast Other" } } } }
+		local preview = A.plan(set, ns.char.macros, false, { [set.id] = set, [other.id] = other })
+		assert.matches("Gone: to delete", table.concat(A.report(preview), "\n"))
+		assert.equal(1, preview.macros[1] and preview.macros[1].state == "delete" and 1 or 0)
+		local plan = assert(A.apply(set, ns.char.macros, false, { [set.id] = set, [other.id] = other }))
+		local s = A.summary(plan)
+		assert.equal(1, s.macros.delete)
+		assert.equal(1, s.macros.create)
+		assert.equal(1, s.macros.full)
+		assert.is_nil(ns.char.macros.Gone)
+		local names = {}
+		for _, m in ipairs(W.macros.char) do
+			names[m.name] = true
+		end
+		assert.is_nil(names.Gone)
+		assert.is_true(names.Edited)
+		assert.is_true(names.Other)
+	end)
+
 	it("prints what a replaced slot held", function()
 		W.actions[2] = { "spell", 3044 }
 		C_Spell.GetSpellInfo("Arcane Shot")
@@ -499,6 +580,19 @@ describe("KeySet command and selftest", function()
 		end
 	end)
 
+	it("picks the rogue set of the active spec group, and a named set whatever the spec", function()
+		W.class = "ROGUE"
+		W.specGroup = 1
+		assert.equal("rogue-combat", ns.pickSet().id)
+		W.specGroup = 2
+		assert.equal("rogue-deathmark", ns.pickSet().id)
+		assert.equal("rogue-combat", ns.pickSet("rogue-combat").id)
+		W.specGroup = nil
+		local set, why = ns.pickSet()
+		assert.is_nil(set)
+		assert.matches("active spec is unknown", why)
+	end)
+
 	it("preview changes nothing; apply does and records it for the selftest", function()
 		SlashCmdList.KEYSET("preview")
 		assert.same({}, W.bindings)
@@ -510,7 +604,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.1.21", st.version)
+		assert.equal("0.2.0", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -525,11 +619,12 @@ describe("KeySet command and selftest", function()
 		assert.is_nil(st.lastError)
 	end)
 
-	it("loads every shipped set, one per class, with slots the client has", function()
+	it("loads every shipped set, one per class and spec group, with slots the client has", function()
 		local classes = {}
 		for id, set in pairs(ns.Sets) do
-			assert.is_nil(classes[set.class], "two sets for " .. set.class)
-			classes[set.class] = id
+			local which = set.class .. (set.spec and (" " .. set.spec) or "")
+			assert.is_nil(classes[which], "two sets for " .. which)
+			classes[which] = id
 			local bodies = {}
 			for _, macro in ipairs(set.macros) do
 				bodies[macro.name] = ns.Apply.bodyOf(macro)
@@ -548,7 +643,8 @@ describe("KeySet command and selftest", function()
 		end
 		assert.same({
 			HUNTER = "hunter-beast-mastery",
-			ROGUE = "rogue-combat",
+			["ROGUE 1"] = "rogue-combat",
+			["ROGUE 2"] = "rogue-deathmark",
 			PRIEST = "priest-discipline",
 			WARRIOR = "warrior-protection",
 			PALADIN = "paladin-protection",

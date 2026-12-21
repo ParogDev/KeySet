@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.1.21"
+ns.VERSION = "0.2.0"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -42,6 +42,7 @@ function selftest.snapshot(phase)
 		sets[id] = {
 			version = set.version,
 			class = set.class,
+			spec = set.spec,
 			binds = #set.binds,
 			slots = #set.slots,
 			macros = #set.macros,
@@ -56,6 +57,7 @@ function selftest.snapshot(phase)
 		loadedAt = selftest.loadedAt,
 		savedAt = date("%Y-%m-%d %H:%M:%S"),
 		sets = sets,
+		activeSpec = ns.activeSpec() or "unknown",
 		-- the last /keyset apply or preview of this session, else the last apply this character saved
 		lastApply = selftest.lastApply or ns.char.lastApply,
 		lastError = selftest.lastError,
@@ -69,7 +71,22 @@ local function say(line)
 	DEFAULT_CHAT_FRAME:AddMessage(line)
 end
 
--- The set to use: the one named, else the only one for this character's class. nil and the reason otherwise.
+-- The active spec group (1 or 2): each has its own action bars on Forever, the Stealth page included. nil and the
+-- broken link when the client does not say.
+function ns.activeSpec()
+	local info = C_SpecializationInfo
+	if type(info) ~= "table" or type(info.GetActiveSpecGroup) ~= "function" then
+		return nil, "C_SpecializationInfo.GetActiveSpecGroup missing on this client"
+	end
+	local group = info.GetActiveSpecGroup()
+	if type(group) ~= "number" then
+		return nil, "C_SpecializationInfo.GetActiveSpecGroup returned " .. tostring(group)
+	end
+	return group
+end
+
+-- The set to use: the one named, else the only one for this character's class, else the one of the class whose
+-- `spec` is the active spec group. nil and the reason otherwise.
 function ns.pickSet(id)
 	if id and id ~= "" then
 		local set = ns.Sets[id]
@@ -79,19 +96,35 @@ function ns.pickSet(id)
 		return set
 	end
 	local _, class = UnitClass("player")
-	local found, n = nil, 0
+	local mine = {}
 	for _, set in pairs(ns.Sets) do
 		if set.class == class then
-			found, n = set, n + 1
+			mine[#mine + 1] = set
 		end
 	end
-	if n == 1 then
-		return found
+	if #mine == 1 then
+		return mine[1]
 	end
-	if n == 0 then
+	if #mine == 0 then
 		return nil, "no set for this class (" .. tostring(class) .. "). Nothing was changed."
 	end
-	return nil, "more than one set for this class: name one. /keyset lists them."
+	local group, broken = ns.activeSpec()
+	if not group then
+		return nil, "more than one set for this class and the active spec is unknown (" .. broken .. "): name one."
+	end
+	local found
+	for _, set in ipairs(mine) do
+		if set.spec == group then
+			if found then
+				return nil, string.format("two sets for spec %d of this class: name one. /keyset lists them.", group)
+			end
+			found = set
+		end
+	end
+	if not found then
+		return nil, string.format("no set for spec %d of this class: name one. /keyset lists them.", group)
+	end
+	return found
 end
 
 local function run(doApply, id, overwrite)
@@ -101,9 +134,9 @@ local function run(doApply, id, overwrite)
 		why = A.refusal(set)
 		if not why then
 			if doApply then
-				plan, why = A.apply(set, ns.char.macros, overwrite)
+				plan, why = A.apply(set, ns.char.macros, overwrite, ns.Sets)
 			else
-				plan = A.plan(set, ns.char.macros, overwrite)
+				plan = A.plan(set, ns.char.macros, overwrite, ns.Sets)
 			end
 		end
 	end

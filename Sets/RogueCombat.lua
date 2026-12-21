@@ -5,8 +5,9 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-13.2bff9d0",
+	version = "2026-12-20.6520cdf",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
+	spec = 1, -- the spec group (dual spec) this set's bars are for
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "ACTIONPAGE7BUTTON", label = "Action Bar 1, Stealth page" },
@@ -138,7 +139,7 @@ ns.Sets["rogue-combat"] = {
 	macros = {
 		{ name = "Ranged", lines = { "#showtooltip", "/cast [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow" } },
 		{ name = "Strike", lines = { "#showtooltip Sinister Strike", "/stopmacro [stealth]", "/targetenemy [noharm][dead]", "/cast Sinister Strike" } },
-		{ name = "Opener", lines = { "#showtooltip", "/cast [stealth,harm,nodead] Pick Pocket", "/cast [stealth,equipped:Daggers] Ambush; [stealth] Garrote" } },
+		{ name = "Opener", lines = { "#showtooltip Garrote", "/cast [stealth,harm,nodead] Pick Pocket", "/cast [stealth] Garrote" } },
 		{ name = "Stun", lines = { "#showtooltip Cheap Shot", "/cast [stealth,harm,nodead] Pick Pocket", "/cast Cheap Shot" } },
 		{ name = "Pockets", lines = { "#showtooltip Pick Pocket", "/cast [stealth,@mouseover,harm,nodead][stealth,harm,nodead] Pick Pocket" } },
 		{ name = "Trinket1", lines = { "#showtooltip", "/use 13" } },
