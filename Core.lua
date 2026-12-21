@@ -132,6 +132,16 @@ local function run(doApply, id, overwrite)
 	local plan
 	if set then
 		why = A.refusal(set)
+		-- a set for the other spec group would overwrite and empty this spec's bars
+		local group = ns.activeSpec()
+		if not why and set.spec and group and set.spec ~= group then
+			why = string.format(
+				"%s is for spec %d and spec %d is active: switch spec first. Nothing was changed.",
+				set.title,
+				set.spec,
+				group
+			)
+		end
 		if not why then
 			if doApply then
 				plan, why = A.apply(set, ns.char.macros, overwrite, ns.Sets)

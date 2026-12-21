@@ -486,6 +486,16 @@ describe("KeySet apply", function()
 		assert.is_nil(W.cursor)
 	end)
 
+	it("keeps a slot that already holds the row's spell when the lookup does not know it", function()
+		W.known["Serpent Sting"] = nil
+		W.actions[2] = { "spell", 1978 }
+		_G.C_Spell.GetSpellName = function(id)
+			return id == 1978 and "Serpent Sting" or nil
+		end
+		assert(A.apply(set, ns.char.macros, false))
+		assert.same({ "spell", 1978 }, W.actions[2])
+	end)
+
 	it("empties a slot whose spell is not learned when it holds something else", function()
 		W.known["Serpent Sting"] = nil
 		W.actions[2] = { "spell", 3044 }
@@ -587,6 +597,11 @@ describe("KeySet command and selftest", function()
 		W.specGroup = 2
 		assert.equal("rogue-deathmark", ns.pickSet().id)
 		assert.equal("rogue-combat", ns.pickSet("rogue-combat").id)
+		-- naming the other spec's set changes nothing
+		W.combat = false
+		W.chat = {}
+		assert.is_nil(ns.run(true, "rogue-combat"))
+		assert.matches("is for spec 1 and spec 2 is active", W.chat[#W.chat])
 		W.specGroup = nil
 		local set, why = ns.pickSet()
 		assert.is_nil(set)

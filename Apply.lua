@@ -378,7 +378,14 @@ function A.planSlots(set, macroPlan)
 			elseif slot.kind == "spell" and not item.want then
 				item.state, item.why = "unlearned", "not learned yet"
 				item.want = table.concat(slot.names, " or ")
-				clearLeftover(item, haveKind, haveName)
+				-- a slot already holding one of the row's spells keeps it (the spellbook lookup may lag the bar)
+				local mine = false
+				for _, name in ipairs(slot.names) do
+					mine = mine or (haveKind == "spell" and haveName == name)
+				end
+				if not mine then
+					clearLeftover(item, haveKind, haveName)
+				end
 			elseif slot.kind == "macro" and MACRO_UNUSABLE[macroState[slot.name]] then
 				item.state, item.why = "nomacro", MACRO_UNUSABLE[macroState[slot.name]]
 				clearLeftover(item, haveKind, haveName)
