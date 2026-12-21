@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1
+
+- Rogue, both specs: Garrote on Shift-T, a plain spell off Action Bar 1, so it works in and out of
+  Stealth. Death Mark: Ghostly Strike moves from E to T (on Forever it lets the next Garrote go out
+  without Stealth); E is reserved again. Combat: T is reserved.
+- Rogue: the `PoisonMH` and `PoisonOH` macros are gone from both sets, so apply deletes them when
+  they are still as KeySet wrote them. Poisons are two click slots on Right Action Bar 2 (5 and 6)
+  that you fill; apply leaves them alone.
+
 ## 0.2.0
 
 - Dual spec. A class can have one set per spec group (`spec = 1` or `2` in the set). `/keyset apply`

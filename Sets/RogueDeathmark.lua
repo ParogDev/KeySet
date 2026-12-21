@@ -5,7 +5,7 @@ ns.Sets["rogue-deathmark"] = {
 	id = "rogue-deathmark",
 	title = "Rogue Death Mark",
 	class = "ROGUE",
-	version = "2026-12-20.421371e",
+	version = "2026-12-21.5ac294d",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 2, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -106,12 +106,12 @@ ns.Sets["rogue-deathmark"] = {
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 1, kind = "macro", name = "Ranged", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 2, kind = "spell", names = { "Feint" }, level = 16 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 3, kind = "macro", name = "SapNearest", level = 10 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 4, kind = "spell", names = { "Ghostly Strike" }, level = 30 },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 4, kind = "manual", text = "Reserved: the next close-range answer" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 5, kind = "spell", names = { "Evasion" }, level = 8 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 6, kind = "spell", names = { "Gouge" }, level = 6 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 7, kind = "spell", names = { "Kidney Shot" }, level = 30 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "macro", name = "PoisonMH", level = 20 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "macro", name = "PoisonOH", level = 20 },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "spell", names = { "Ghostly Strike" }, level = 30 },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "spell", names = { "Garrote" }, level = 14 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "spell", names = { "Kick" }, level = 12 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 2, kind = "macro", name = "FocusKick", level = 12 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 3, kind = "macro", name = "SetFocus", level = 1 },
@@ -136,6 +136,8 @@ ns.Sets["rogue-deathmark"] = {
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 2, kind = "macro", name = "StoneMH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 3, kind = "macro", name = "StoneOH", level = 35 },
 		{ bar = "MULTIACTIONBAR4BUTTON", index = 4, kind = "macro", name = "Elixir", level = 38 },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 5, kind = "manual", text = "Main hand poison: drag from the professions book" },
+		{ bar = "MULTIACTIONBAR4BUTTON", index = 6, kind = "manual", text = "Off hand poison: drag from the professions book" },
 	},
 	macros = {
 		{ name = "Ranged", lines = { "#showtooltip", "/cast [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow" } },
@@ -151,8 +153,6 @@ ns.Sets["rogue-deathmark"] = {
 		{ name = "FocusBlind", lines = { "#showtooltip Blind", "/cast [@focus] Blind" } },
 		{ name = "Sap", lines = { "#showtooltip Sap", "/cast [stealth,@mouseover,harm,nodead][stealth,harm,nodead] Pick Pocket", "/cast [@mouseover,harm,nodead][harm,nodead] Sap" } },
 		{ name = "FocusSap", lines = { "#showtooltip Sap", "/cast [@focus] Sap" } },
-		{ name = "PoisonMH", lines = { "#showtooltip", "/use Instant Poison IV", "/use 16", "/click StaticPopup1Button1" } },
-		{ name = "PoisonOH", lines = { "#showtooltip", "/use Crippling Poison", "/use 17", "/click StaticPopup1Button1" } },
 		{ name = "StoneMH", lines = { "#showtooltip Dense Sharpening Stone", "/use Dense Sharpening Stone", "/use 16", "/click StaticPopup1Button1" } },
 		{ name = "StoneOH", lines = { "#showtooltip Dense Sharpening Stone", "/use Dense Sharpening Stone", "/use 17", "/click StaticPopup1Button1" } },
 		{ name = "Potion", lines = { "#showtooltip", "/use item:3928", "/use item:1710" } },
