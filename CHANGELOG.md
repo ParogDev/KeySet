@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4
+
+- Rogue, both specs: Pick Lock moves from Alt-middle mouse to Alt-mouse 5. Middle mouse is the ping,
+  and the client pings on that button whatever modifier is held. Apply unbinds the old key.
+
 ## 0.2.3
 
 - Rogue, both specs: Pick Lock on Alt-middle mouse (Right Action Bar 1 slot 10). Press it, then
