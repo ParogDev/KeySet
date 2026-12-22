@@ -5,7 +5,7 @@ ns.Sets["rogue-combat"] = {
 	id = "rogue-combat",
 	title = "Rogue Combat",
 	class = "ROGUE",
-	version = "2026-12-21.c5f6e3c",
+	version = "2026-12-21.93021a5",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 1, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -70,7 +70,7 @@ ns.Sets["rogue-combat"] = {
 		{ key = "SHIFT-Z", command = "MULTIACTIONBAR3BUTTON7" },
 		{ key = "ALT-Z", command = "MULTIACTIONBAR3BUTTON8" },
 		{ key = "X", command = "MULTIACTIONBAR3BUTTON9" },
-		{ key = "ALT-BUTTON3", command = "MULTIACTIONBAR3BUTTON10" },
+		{ key = "ALT-BUTTON5", command = "MULTIACTIONBAR3BUTTON10" },
 		{ key = "CTRL-2", command = "MULTIACTIONBAR3BUTTON12" },
 		{ key = "ALT-`", command = "MULTIACTIONBAR4BUTTON1" },
 		{ key = "ALT-1", command = "RAIDTARGET8" },
