@@ -13,6 +13,7 @@
 Sets\HunterBeastMastery.lua
 Sets\RogueCombat.lua
 Sets\RogueDeathmark.lua
+Sets\PriestShadow.lua
 Sets\PriestDiscipline.lua
 Sets\WarriorProtection.lua
 Sets\PaladinProtection.lua
