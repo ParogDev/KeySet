@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- Priest: a Shadow set (`priest-shadow`, spec 1) next to Discipline, which becomes spec 2. They
+  bind the same keys. `/keyset apply` on a priest in its first spec now applies Shadow: Mind Flay
+  on 4 (a macro that never cuts its own channel), Vampiric Embrace on 5, Shadowform on Shift-X. The
+  keys of Discipline's talents (R, Shift-1, Shift-2, Shift-5) stay bound with empty slots.
+- Priest Shadow: the Shadowform page of Action Bar 1 (action slots 73 to 84) holds the same spells
+  as the bar. If the form swaps the bar, as it did in Classic, keys 1 to 9 keep working in it.
+- Priest, both specs: Shadow Protection has a key, Alt-X, as the `ShadowProt` macro (the friend
+  under the mouse, then a friendly target, then you). It was a click slot.
+- A new set file: restart the client once after updating.
+
 ## 0.2.4
 
 - Rogue, both specs: Pick Lock moves from Alt-middle mouse to Alt-mouse 5. Middle mouse is the ping,
