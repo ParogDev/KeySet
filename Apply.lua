@@ -909,21 +909,27 @@ function A.padState()
 	return out
 end
 
--- True when `name` is one of the row's spells (Lesser Heal in "Lesser Heal, then Heal"): the slot is the set's own
--- and takes the later spell once it is learned.
-local function earlierName(row, name)
-	for _, n in ipairs(row.names or {}) do
-		if n == name then
-			return true
-		end
+-- Why a slot the layout cannot fill right now must still be emptied, or nil. The layout owns its slots, so nothing
+-- old stays on them. What the user places by hand (a potion, food, a mount) stays in the slot meant for it; only a
+-- spell there is a leftover.
+local function leftover(row, haveKind, haveName)
+	if not haveKind then
+		return nil
 	end
-	return false
+	if row.kind == "manual" and not row.text:find("^Reserved") and haveKind ~= "spell" then
+		return nil
+	end
+	if row.kind == "macro" and haveKind == "macro" and haveName == row.name then
+		return nil
+	end
+	return true
 end
 
--- Plans the gamepad slots of a set. It changes nothing. States: same, place, taken (holds something else, kept
--- without `overwrite`), manual, level, unlearned, nomacro. nil and the reason when nothing can be planned.
--- `written` is what KeySet last wrote per macro: a macro of that name which is the user's own is never placed.
-function A.planPad(set, overwrite, written)
+-- Plans the gamepad slots of a set. It changes nothing. States: same, place (whatever the slot holds is replaced),
+-- clear (a leftover where the layout has nothing to place yet), manual, level, unlearned, nomacro. nil and the
+-- reason when nothing can be planned. `written` is what KeySet last wrote per macro: a macro of that name which is
+-- the user's own is never placed.
+function A.planPad(set, written)
 	if not set.pad then
 		return nil, set.title .. " has no controller layout."
 	end
@@ -968,11 +974,12 @@ function A.planPad(set, overwrite, written)
 				item.why = early and ("from level " .. row.level) or "not learned yet"
 			elseif haveKind == row.kind and haveName == item.want then
 				item.state = A.olderRank(item.want, haveID, item.spellID) and "place" or "same"
-			elseif haveKind and not overwrite and not (haveKind == "spell" and earlierName(row, haveName)) then
-				item.state = "taken"
 			else
 				item.state = "place"
 			end
+		end
+		if item.state ~= "same" and item.state ~= "place" and leftover(row, haveKind, haveName) then
+			item.state = "clear"
 		end
 		plan.slots[#plan.slots + 1] = item
 	end
@@ -1004,16 +1011,18 @@ function A.reportPad(plan)
 		out[#out + 1] = string.format(fmt, ...)
 	end
 	add(
-		"KeySet controller: %d %s, %d already right, %d kept as you had them, %d failed.",
+		"KeySet controller: %d %s, %d already right, %d %s, %d failed.",
 		count(plan.slots, "place"),
 		did and "placed" or "to place",
 		count(plan.slots, "same"),
-		count(plan.slots, "taken"),
+		count(plan.slots, "clear"),
+		did and "emptied" or "to empty",
 		count(plan.slots, "failed")
 	)
 	for _, s in ipairs(plan.slots) do
-		if s.state == "taken" then
-			add("  %s: holds %s, the layout has %s", s.where, s.before, s.want)
+		if s.state == "clear" then
+			local why = s.why and (s.want .. ", " .. s.why) or s.want
+			add("  %s: %s %s (%s)", s.where, did and "removed" or "would remove", s.before, why)
 		elseif s.state == "place" then
 			add("  %s: %s%s", s.where, s.before and (s.before .. " -> ") or "", s.want)
 		elseif s.state == "manual" then
@@ -1028,7 +1037,7 @@ function A.reportPad(plan)
 		add("  Gamepad option Stance bar: the client refused None, set it in Options, Gamepad")
 	end
 	if not did then
-		add("  Nothing changed. /keyset pad apply fills the empty slots; add 'overwrite' to replace the kept ones.")
+		add("  Nothing changed. /keyset pad apply makes the controller match, replacing what is there.")
 	end
 	return out
 end

@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.4.0"
+ns.VERSION = "0.4.1"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -178,8 +178,9 @@ local function run(doApply, id, overwrite)
 end
 ns.run = run
 
--- /keyset pad [apply [overwrite]]: the gamepad slots of this class's set. Without "apply" it only reports.
-local function runPad(doApply, overwrite)
+-- /keyset pad [apply]: the gamepad slots of this class's set. Without "apply" it only reports. Apply replaces what
+-- the slots hold, so one command is enough after every trainer visit.
+local function runPad(doApply)
 	local set, why = ns.pickSet()
 	local plan
 	if set then
@@ -189,7 +190,7 @@ local function runPad(doApply, overwrite)
 			why = string.format("%s is for spec %d and spec %d is active.", set.title, set.spec, group)
 		end
 		if not why then
-			plan, why = A.planPad(set, overwrite, ns.char.macros)
+			plan, why = A.planPad(set, ns.char.macros)
 		end
 	end
 	if not plan then
@@ -238,7 +239,7 @@ SlashCmdList.KEYSET = function(msg)
 		return
 	end
 	if verb == "pad" then
-		local ok, err = pcall(runPad, words[1] == "apply", words[2] == "overwrite")
+		local ok, err = pcall(runPad, words[1] == "apply")
 		if ok then
 			selftest.lastError = nil
 		else
@@ -253,7 +254,7 @@ SlashCmdList.KEYSET = function(msg)
 	end
 	say("  /keyset preview: what apply would change. /keyset apply: set keys, macros and bars for this character.")
 	say("  Add 'overwrite' to replace macros of the same name that KeySet did not write.")
-	say("  /keyset pad: what the controller slots hold and would get. /keyset pad apply: fill the empty ones.")
+	say("  /keyset pad: what would change on the controller. /keyset pad apply: make the controller match the set.")
 end
 
 local frame = CreateFrame("Frame")

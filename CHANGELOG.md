@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.4.0
+## 0.4.1
 
-- Controller slots. `/keyset pad` shows what the Gamepad UI's slots hold and what the set would put there,
-  `/keyset pad apply` fills the empty ones, and `/keyset pad apply overwrite` also replaces the filled ones.
-  Keyboard keys and bars stay as they are.
+- Controller slots. `/keyset pad` shows what would change on the Gamepad UI's slots. `/keyset pad apply` makes them
+  match the set: it replaces what they hold, takes off old spells the set has no use for, and names each one. Run it
+  again after training new ranks. Potions, food and a mount you placed in the slots meant for them stay. Keyboard
+  keys and bars stay as they are.
 - Priest Shadow: a layout for a Switch Pro controller. Apply also sets the Gamepad option "Stance bar" to None on
   that character, so Shadowform cannot swap a bar.
 

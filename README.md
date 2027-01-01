@@ -12,7 +12,7 @@ macros and action bar slots, with one command.
 | `/keyset apply` | Applies the set for this character's class |
 | `/keyset apply overwrite` | Also replaces macros of the same name that KeySet did not write |
 | `/keyset pad` | Prints what the controller slots (Blizzard's Gamepad UI) hold and what the set would put there |
-| `/keyset pad apply` | Fills the empty controller slots. Add `overwrite` to replace the filled ones too. Priest Shadow only |
+| `/keyset pad apply` | Makes the controller slots match the set, replacing what they hold. Run it after training. Priest Shadow only |
 
 `preview` and `apply` take a set name when a class has more than one: `/keyset apply hunter-beast-mastery`.
 

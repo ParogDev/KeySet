@@ -18,6 +18,7 @@ local function padSet()
 				{ page = 1, bar = "TOP", index = 2, kind = "spell", names = { "Mind Blast" }, level = 10 },
 				{ page = 1, bar = "LEFT", index = 3, kind = "spell", names = { "Lesser Heal", "Heal" }, level = 1 },
 				{ page = 1, bar = "LEFT", index = 6, kind = "manual", text = "Healing potion" },
+				{ page = 1, bar = "RIGHT", index = 1, kind = "manual", text = "Reserved: Silence" },
 				{ page = 1, bar = "RIGHT", index = 8, kind = "spell", names = { "Shadow Word: Death" }, level = 32 },
 				{ page = 1, bar = "TOP", index = 4, kind = "macro", name = "Shoot", level = 1 },
 			},
@@ -81,30 +82,39 @@ describe("KeySet controller slots", function()
 		assert.matches("3 to place", table.concat(W.chat, "\n"))
 	end)
 
-	it("fills the empty slots, keeps a filled one and turns the stance swap off", function()
+	it("replaces what the slots hold, names it and turns the stance swap off", function()
 		W.spellNames[585] = "Smite"
 		W.actions[FIRST + 1] = { "spell", 585 }
 		SlashCmdList.KEYSET("pad apply")
-		assert.same({ "spell", 585 }, W.actions[FIRST + 1])
+		assert.same({ "spell", 8092 }, W.actions[FIRST + 1])
 		assert.same({ "spell", 2054 }, W.actions[FIRST + 6])
 		assert.same({ "macro", "Shoot" }, W.actions[FIRST + 3])
 		assert.is_nil(W.actions[FIRST + 19])
 		assert.equal("1", cvar)
 		local chat = table.concat(W.chat, "\n")
-		assert.matches("D%-pad up: holds Smite, the layout has Mind Blast", chat)
+		assert.matches("D%-pad up: Smite %-> Mind Blast", chat)
 		assert.matches("ZR %+ B: Shadow Word: Death: from level 32", chat)
 		assert.matches("ZL %+ X: yours to place: Healing potion", chat)
-		assert.equal("Smite", ns.selftest.snapshot("test").pad.slots["D-pad up"])
+		assert.equal("Mind Blast", ns.selftest.snapshot("test").pad.slots["D-pad up"])
 	end)
 
-	it("replaces a filled slot only with overwrite", function()
+	it("takes a leftover spell off slots it cannot fill, and keeps the user's potion", function()
 		W.spellNames[585] = "Smite"
-		W.actions[FIRST + 1] = { "spell", 585 }
-		SlashCmdList.KEYSET("pad apply overwrite")
-		assert.same({ "spell", 8092 }, W.actions[FIRST + 1])
+		W.actions[FIRST + 19] = { "spell", 585 } -- the level 32 slot
+		W.actions[FIRST + 9] = { "item", 929 } -- the potion slot
+		W.actions[FIRST + 12] = { "item", 159 } -- the reserved slot
+		SlashCmdList.KEYSET("pad apply")
+		assert.is_nil(W.actions[FIRST + 19])
+		assert.same({ "item", 929 }, W.actions[FIRST + 9])
+		assert.is_nil(W.actions[FIRST + 12])
+		assert.matches("ZR %+ B: removed Smite %(Shadow Word: Death, from level 32%)", table.concat(W.chat, "\n"))
+
+		W.actions[FIRST + 9] = { "spell", 585 }
+		SlashCmdList.KEYSET("pad apply")
+		assert.is_nil(W.actions[FIRST + 9])
 	end)
 
-	it("swaps an earlier spell of the row for the later one without overwrite", function()
+	it("swaps an earlier spell of the row for the later one", function()
 		W.spellNames[2050] = "Lesser Heal"
 		W.actions[FIRST + 6] = { "spell", 2050 }
 		SlashCmdList.KEYSET("pad apply")
@@ -113,7 +123,7 @@ describe("KeySet controller slots", function()
 
 	it("never places the user's own macro of the same name", function()
 		W.macros.char[1].body = "/dance"
-		SlashCmdList.KEYSET("pad apply overwrite")
+		SlashCmdList.KEYSET("pad apply")
 		assert.is_nil(W.actions[FIRST + 3])
 		assert.matches("D%-pad down: Shoot: a macro with that name exists", table.concat(W.chat, "\n"))
 	end)
