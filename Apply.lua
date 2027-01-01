@@ -1130,7 +1130,11 @@ function A.planPad(set, written)
 			if macroState[row.name] == "foreign" then
 				item.state, item.why = "nomacro", MACRO_UNUSABLE.foreign
 			elseif not (A.findMacro(row.name) or select(2, A.findMacro(row.name))) then
-				item.state, item.why = "nomacro", "no such macro yet: run /keyset apply first"
+				-- `from`: another addon makes this macro, so KeySet's own apply cannot
+				item.state = "nomacro"
+				item.why = row.from
+						and ("no such macro: turn on the " .. row.name .. " macro in " .. row.from .. "'s settings")
+					or "no such macro yet: run /keyset apply first"
 			end
 		else
 			item.want, item.spellID = knownSpell(row.names)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.7
+
+- Priest Shadow on a controller: D-pad right targets the mob or NPC of your current Polestar step, through Polestar's
+  own PolestarTarget macro (turn it on in Polestar's settings). The mana potion no longer has a slot.
+
 ## 0.4.6
 
 - Controller: `/keyset pad apply` fills the food, mana potion and mount slots too. It takes the drink that restores

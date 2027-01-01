@@ -294,6 +294,19 @@ describe("KeySet controller slots", function()
 		assert.same({ "spell", 2054 }, W.actions[FIRST + 6])
 	end)
 
+	it("places a macro another addon makes, over a potion, and names that addon while it is missing", function()
+		set.pad.slots = {
+			{ page = 1, bar = "TOP", index = 3, kind = "macro", name = "PolestarTarget", from = "Polestar" },
+		}
+		SlashCmdList.KEYSET("pad apply")
+		assert.is_nil(W.actions[FIRST + 2])
+		assert.matches("turn on the PolestarTarget macro in Polestar's settings", table.concat(W.chat, "\n"))
+		W.macros.account = { { name = "PolestarTarget", body = "/targetexact Lotwil Veriatus" } }
+		W.actions[FIRST + 2] = { "item", 929 }
+		SlashCmdList.KEYSET("pad apply")
+		assert.same({ "macro", "PolestarTarget" }, W.actions[FIRST + 2])
+	end)
+
 	it("never places the user's own macro of the same name", function()
 		W.macros.char[1].body = "/dance"
 		SlashCmdList.KEYSET("pad apply")

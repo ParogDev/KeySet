@@ -201,7 +201,7 @@ ns.Sets["priest-shadow"] = {
 			{ page = 1, bar = "BOTTOM", index = 4, kind = "spell", names = { "Shadow Protection" }, level = 30, button = "D-pad down" },
 			{ page = 1, bar = "TOP", index = 1, kind = "manual", text = "Drink, or food", auto = "drink", button = "D-pad left" },
 			{ page = 1, bar = "TOP", index = 2, kind = "manual", text = "Mount", auto = "mount", button = "D-pad up" },
-			{ page = 1, bar = "TOP", index = 3, kind = "manual", text = "Mana potion", auto = "mana", button = "D-pad right" },
+			{ page = 1, bar = "TOP", index = 3, kind = "macro", name = "PolestarTarget", from = "Polestar", button = "D-pad right" },
 			{ page = 1, bar = "TOP", index = 4, kind = "macro", name = "Bandage", level = 1, button = "D-pad down" },
 			{ page = 2, bar = "TOP", index = 1, kind = "manual", text = "Reserved: a new spell", button = "D-pad left" },
 			{ page = 2, bar = "TOP", index = 2, kind = "spell", names = { "Mind Control" }, level = 30, button = "D-pad up" },
