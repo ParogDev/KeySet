@@ -23,7 +23,7 @@ else
 		"CreateFrame", "C_AddOns", "C_Spell", "C_SpellBook", "C_ActionBar", "C_KeyBindings", "GetBuildInfo", "WOW_PROJECT_ID", "date",
 		"Enum", "Constants", "UnitClass", "UnitLevel", "InCombatLockdown", "GetNumMacros", "GetMacroInfo", "GetMacroBody", "DeleteMacro", "C_SpecializationInfo",
 		"GetFileIDFromPath", "CreateMacro", "EditMacro", "PickupMacro", "GetBindingAction", "GetBindingKey", "SetBinding", "SaveBindings", "LoadBindings",
-		"GetCurrentBindingSet", "GetActionInfo", "PlaceAction", "PickupAction", "ClearCursor", "GetCursorInfo",
+		"GetCurrentBindingSet", "GetActionInfo", "PlaceAction", "PickupAction", "ClearCursor", "GetCursorInfo", "C_CVar", "C_GamepadUI",
 	}
 end
 -- FrameXML globals the generated list doesn't carry (it is built from the C API lists).

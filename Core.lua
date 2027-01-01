@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.4.1"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -38,8 +38,10 @@ ns.selftest = selftest
 function selftest.snapshot(phase)
 	local okB, buildVersion, buildNumber, _, interface = pcall(GetBuildInfo)
 	local sets = {}
+	local okPad, pad = pcall(A.padState)
 	for id, set in pairs(ns.Sets) do
 		sets[id] = {
+			pad = set.pad and #set.pad.slots or nil,
 			version = set.version,
 			class = set.class,
 			spec = set.spec,
@@ -60,6 +62,9 @@ function selftest.snapshot(phase)
 		activeSpec = ns.activeSpec() or "unknown",
 		-- the last /keyset apply or preview of this session, else the last apply this character saved
 		lastApply = selftest.lastApply or ns.char.lastApply,
+		lastPad = selftest.lastPad or ns.char.lastPad,
+		-- what this character's controller slots hold now, and whether a stance or form swaps a bar
+		pad = okPad and pad or { broken = tostring(pad) },
 		lastError = selftest.lastError,
 		-- the core keys at this login: done, applied (with the keys changed), combat or broken (why)
 		core = selftest.core,
@@ -173,6 +178,41 @@ local function run(doApply, id, overwrite)
 end
 ns.run = run
 
+-- /keyset pad [apply]: the gamepad slots of this class's set. Without "apply" it only reports. Apply replaces what
+-- the slots hold, so one command is enough after every trainer visit.
+local function runPad(doApply)
+	local set, why = ns.pickSet()
+	local plan
+	if set then
+		why = A.refusal(set)
+		local group = ns.activeSpec()
+		if not why and set.spec and group and set.spec ~= group then
+			why = string.format("%s is for spec %d and spec %d is active.", set.title, set.spec, group)
+		end
+		if not why then
+			plan, why = A.planPad(set, ns.char.macros)
+		end
+	end
+	if not plan then
+		say("KeySet: " .. tostring(why))
+		return nil, why
+	end
+	if doApply then
+		A.applyPad(plan)
+	end
+	local lines = A.reportPad(plan)
+	for _, line in ipairs(lines) do
+		say(line)
+	end
+	lines.at = date("%Y-%m-%d %H:%M:%S")
+	selftest.lastPad = lines
+	if doApply then
+		ns.char.lastPad = lines
+	end
+	return plan
+end
+ns.runPad = runPad
+
 SLASH_KEYSET1 = "/keyset"
 SlashCmdList.KEYSET = function(msg)
 	local words = {}
@@ -198,12 +238,23 @@ SlashCmdList.KEYSET = function(msg)
 		end
 		return
 	end
+	if verb == "pad" then
+		local ok, err = pcall(runPad, words[1] == "apply")
+		if ok then
+			selftest.lastError = nil
+		else
+			selftest.lastError = { where = "pad", error = tostring(err), at = date("%Y-%m-%d %H:%M:%S") }
+			say("KeySet: stopped on an error: " .. tostring(err))
+		end
+		return
+	end
 	say("KeySet " .. version() .. ". Sets:")
 	for id, set in pairs(ns.Sets) do
 		say(string.format("  %s: %s (%s), %d keys, %d macros", id, set.title, set.version, #set.binds, #set.macros))
 	end
 	say("  /keyset preview: what apply would change. /keyset apply: set keys, macros and bars for this character.")
 	say("  Add 'overwrite' to replace macros of the same name that KeySet did not write.")
+	say("  /keyset pad: what would change on the controller. /keyset pad apply: make the controller match the set.")
 end
 
 local frame = CreateFrame("Frame")
