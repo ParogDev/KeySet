@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Priest Shadow on a controller: Touch of Weakness is back on page 1, on the D-pad down with both triggers held, and
+  Dark Sacrifice on ZR + D-pad right. Shadow Protection and Mind Control moved to page 2.
+
 ## 0.4.2
 
 - Priest Shadow on a controller: the rotation moved off the D-pad, so the left thumb stays on the stick. Hold ZR:
