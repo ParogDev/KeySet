@@ -911,13 +911,13 @@ end
 
 -- Why a slot the layout cannot fill right now must still be emptied, or nil. The layout owns its slots, so nothing
 -- old stays on them. What the user places by hand (a potion, food, a mount) stays in the slot meant for it; only a
--- spell there is a leftover.
-local function leftover(row, haveKind, haveName)
+-- spell there is a leftover, or a macro the layout has on a button of its own (`padMacros`, by name).
+local function leftover(row, haveKind, haveName, padMacros)
 	if not haveKind then
 		return nil
 	end
 	if row.kind == "manual" and not row.text:find("^Reserved") and haveKind ~= "spell" then
-		return nil
+		return haveKind == "macro" and padMacros[haveName] or nil
 	end
 	if row.kind == "macro" and haveKind == "macro" and haveName == row.name then
 		return nil
@@ -939,6 +939,12 @@ function A.planPad(set, written)
 	end
 	local level = UnitLevel("player") or 0
 	local plan = { set = set, slots = {} }
+	local padMacros = {}
+	for _, row in ipairs(set.pad.slots) do
+		if row.kind == "macro" then
+			padMacros[row.name] = true
+		end
+	end
 	for _, row in ipairs(set.pad.slots) do
 		local slot, broken = A.padSlot(row.page, row.bar, row.index)
 		if not slot then
@@ -978,7 +984,7 @@ function A.planPad(set, written)
 				item.state = "place"
 			end
 		end
-		if item.state ~= "same" and item.state ~= "place" and leftover(row, haveKind, haveName) then
+		if item.state ~= "same" and item.state ~= "place" and leftover(row, haveKind, haveName, padMacros) then
 			item.state = "clear"
 		end
 		plan.slots[#plan.slots + 1] = item
