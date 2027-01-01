@@ -851,3 +851,163 @@ function A.report(plan)
 	end
 	return out, s
 end
+
+-- The gamepad slots (Blizzard's Gamepad UI): action slots of their own, apart from the keyboard bars. A page has
+-- four bars of eight buttons (nothing held, left trigger, right trigger, both), less the four face buttons with
+-- nothing held, which the client keeps for itself and gives no slot.
+local PAD_BAR = { TOP = 0, LEFT = 1, RIGHT = 2, BOTTOM = 3 }
+local PAD_HELD = { TOP = "", LEFT = "ZL + ", RIGHT = "ZR + ", BOTTOM = "ZL + ZR + " }
+local PAD_BUTTON = { "D-pad left", "D-pad up", "D-pad right", "D-pad down", "Y", "X", "A", "B" }
+local STANCE_CVAR = "GamepadStanceBarOverride"
+
+-- The action slot of a gamepad button, as GetGamepadStorageSlotIndexFromPageAndPageUnitSlotID in Blizzard's
+-- ActionBindingUtil.lua computes it. nil and the broken link when the client has no such slot.
+function A.padSlot(page, bar, index)
+	local consts = Constants.GamepadActionBarConstants
+	if not (C_GamepadUI and C_GamepadUI.GetFirstGamepadActionStorageSlotIndex and consts) then
+		return nil, "the gamepad slots are missing on this client (C_GamepadUI, Constants.GamepadActionBarConstants)"
+	end
+	local reserved = consts.NUM_RESERVED_SLOTS_PER_GAMEPAD_ACTION_BAR_PAGE_UNIT
+	local perPage = consts.NUM_PAGEABLE_SLOTS_PER_GAMEPAD_ACTION_BAR_PAGE_UNIT_STANDARD_PAGE - reserved
+	local offset = PAD_BAR[bar] * consts.NUM_SLOTS_PER_GAMEPAD_ACTION_BAR + index - 1
+	if bar ~= "TOP" then
+		offset = offset - reserved
+	elseif index > consts.NUM_SLOTS_PER_GAMEPAD_ACTION_BAR - reserved then
+		return nil, "the client keeps that button for itself"
+	end
+	local slot = C_GamepadUI.GetFirstGamepadActionStorageSlotIndex() + perPage * (page - 1) + offset
+	if not C_GamepadUI.IsValidGamepadActionStorageSlotIndex(slot) then
+		return nil, "the client says action slot " .. slot .. " is no gamepad slot"
+	end
+	return slot
+end
+
+local function padWhere(page, bar, index)
+	return (page > 1 and ("page " .. page .. ", ") or "") .. PAD_HELD[bar] .. PAD_BUTTON[index]
+end
+
+-- For the selftest: what every filled gamepad slot holds, and what the active stance or form does to the bars.
+function A.padState()
+	local out = { slots = {} }
+	for page = 1, 3 do
+		for bar in pairs(PAD_BAR) do
+			for index = 1, bar == "TOP" and 4 or 8 do
+				local slot, broken = A.padSlot(page, bar, index)
+				if not slot then
+					out.broken = broken
+					return out
+				end
+				local kind, name = A.describeSlot(slot)
+				if kind then
+					out.slots[padWhere(page, bar, index)] = name
+				end
+			end
+		end
+	end
+	out.stanceBar = C_CVar.GetCVar(STANCE_CVAR)
+	out.bonusBar = C_ActionBar.HasBonusActionBar()
+	return out
+end
+
+-- Plans the gamepad slots of a set. It changes nothing. States: same, place, taken (holds something else, kept
+-- without `overwrite`), manual, level, unlearned, nomacro. nil and the reason when nothing can be planned.
+function A.planPad(set, overwrite)
+	if not set.pad then
+		return nil, set.title .. " has no controller layout."
+	end
+	local level = UnitLevel("player") or 0
+	local plan = { set = set, slots = {} }
+	for _, row in ipairs(set.pad.slots) do
+		local slot, broken = A.padSlot(row.page, row.bar, row.index)
+		if not slot then
+			return nil, broken
+		end
+		local item = { where = padWhere(row.page, row.bar, row.index), kind = row.kind, slot = slot }
+		local haveKind, haveName, haveID = A.describeSlot(slot)
+		item.before = haveName
+		local known = true
+		if row.kind == "manual" then
+			item.want, item.state = row.text, "manual"
+		elseif row.kind == "macro" then
+			item.want = row.name
+			known = not row.spell or knownSpell({ row.spell }) ~= nil
+			local charIndex, accountIndex = A.findMacro(row.name)
+			if not (charIndex or accountIndex) then
+				item.state, item.why = "nomacro", "no such macro yet: run /keyset apply first"
+			end
+		else
+			item.want, item.spellID = knownSpell(row.names)
+			known = item.want ~= nil
+			item.want = item.want or row.names[1]
+		end
+		if not item.state then
+			if not known then
+				local early = row.level and level < row.level
+				item.state = early and "level" or "unlearned"
+				item.why = early and ("from level " .. row.level) or "not learned yet"
+			elseif haveKind == row.kind and haveName == item.want then
+				item.state = A.olderRank(item.want, haveID, item.spellID) and "place" or "same"
+			elseif haveKind and not overwrite then
+				item.state = "taken"
+			else
+				item.state = "place"
+			end
+		end
+		plan.slots[#plan.slots + 1] = item
+	end
+	if set.pad.stanceBar == "none" then
+		-- a stance or form would swap one of the bars above for an empty one
+		local want = tostring(Enum.GamepadStanceBarOverride.None)
+		local have = C_CVar.GetCVar(STANCE_CVAR)
+		plan.stance = { want = want, before = have, state = have == want and "same" or "set" }
+	end
+	return plan
+end
+
+function A.applyPad(plan)
+	executeSlots(plan)
+	if plan.stance and plan.stance.state == "set" then
+		C_CVar.SetCVar(STANCE_CVAR, plan.stance.want)
+		if C_CVar.GetCVar(STANCE_CVAR) ~= plan.stance.want then
+			plan.stance.state = "failed"
+		end
+	end
+	plan.applied = true
+	return plan
+end
+
+function A.reportPad(plan)
+	local did = plan.applied
+	local out = {}
+	local function add(fmt, ...)
+		out[#out + 1] = string.format(fmt, ...)
+	end
+	add(
+		"KeySet controller: %d %s, %d already right, %d kept as you had them, %d failed.",
+		count(plan.slots, "place"),
+		did and "placed" or "to place",
+		count(plan.slots, "same"),
+		count(plan.slots, "taken"),
+		count(plan.slots, "failed")
+	)
+	for _, s in ipairs(plan.slots) do
+		if s.state == "taken" then
+			add("  %s: holds %s, the layout has %s", s.where, s.before, s.want)
+		elseif s.state == "place" then
+			add("  %s: %s%s", s.where, s.before and (s.before .. " -> ") or "", s.want)
+		elseif s.state == "manual" then
+			add("  %s: yours to place: %s%s", s.where, s.want, s.before and (" (holds " .. s.before .. ")") or "")
+		elseif s.why then
+			add("  %s: %s: %s", s.where, s.want, s.why)
+		end
+	end
+	if plan.stance and plan.stance.state == "set" then
+		add("  Gamepad option Stance bar: %s None, so a form cannot swap a bar", did and "set to" or "to set to")
+	elseif plan.stance and plan.stance.state == "failed" then
+		add("  Gamepad option Stance bar: the client refused None, set it in Options, Gamepad")
+	end
+	if not did then
+		add("  Nothing changed. /keyset pad apply fills the empty slots; add 'overwrite' to replace the kept ones.")
+	end
+	return out
+end

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Controller slots. `/keyset pad` shows what the Gamepad UI's slots hold and what the set would put there,
+  `/keyset pad apply` fills the empty ones, and `/keyset pad apply overwrite` also replaces the filled ones.
+  Keyboard keys and bars stay as they are.
+- Priest Shadow: a layout for a Switch Pro controller. Apply also sets the Gamepad option "Stance bar" to None on
+  that character, so Shadowform cannot swap a bar.
+
 ## 0.3.0
 
 - Priest: a Shadow set (`priest-shadow`, spec 1) next to Discipline, which becomes spec 2. They
