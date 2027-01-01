@@ -114,6 +114,18 @@ describe("KeySet controller slots", function()
 		assert.is_nil(W.actions[FIRST + 9])
 	end)
 
+	it("takes a macro that moved to another button off a hand-filled slot, and keeps the user's own macro", function()
+		W.actions[FIRST + 9] = { "macro", "Shoot" } -- the potion slot
+		SlashCmdList.KEYSET("pad apply")
+		assert.is_nil(W.actions[FIRST + 9])
+		assert.same({ "macro", "Shoot" }, W.actions[FIRST + 3])
+
+		W.macros.char[2] = { name = "Snack", body = "/use Bread" }
+		W.actions[FIRST + 9] = { "macro", "Snack" }
+		SlashCmdList.KEYSET("pad apply")
+		assert.same({ "macro", "Snack" }, W.actions[FIRST + 9])
+	end)
+
 	it("swaps an earlier spell of the row for the later one", function()
 		W.spellNames[2050] = "Lesser Heal"
 		W.actions[FIRST + 6] = { "spell", 2050 }

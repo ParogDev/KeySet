@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Priest Shadow on a controller: the rotation moved off the D-pad, so the left thumb stays on the stick. Hold ZR:
+  X Mind Blast, A Shadow Word: Pain, B Mind Flay, Y wand. Devouring Plague, Shadow Word: Death, Dispel Magic and Fade
+  are on the same four buttons with both triggers. Food, mount, mana potion and bandage are on the bare D-pad.
+
 ## 0.4.1
 
 - Controller slots. `/keyset pad` shows what would change on the Gamepad UI's slots. `/keyset pad apply` makes them
