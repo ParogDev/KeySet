@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4
+
+- Priest Shadow on a controller: Shadow Protection is back on page 1, on ZR + D-pad down. Shackle Undead moved to
+  page 2.
+
 ## 0.4.3
 
 - Priest Shadow on a controller: Touch of Weakness is back on page 1, on the D-pad down with both triggers held, and
