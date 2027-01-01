@@ -234,7 +234,13 @@ function A.describeSlot(slot)
 	if kind == "macro" then
 		return kind, C_ActionBar.GetActionText(slot) or (GetMacroInfo(id)) or "macro"
 	end
-	return kind, kind .. " " .. tostring(id)
+	local name
+	if kind == "item" and C_Item then
+		name = C_Item.GetItemInfo(id)
+	elseif kind == "summonmount" and C_MountJournal then
+		name = C_MountJournal.GetMountInfoByID(id)
+	end
+	return kind, name or (kind .. " " .. tostring(id)), id
 end
 
 -- The highest rank of a spell the character knows, read from the spellbook: every rank shares the name, and
@@ -508,6 +514,28 @@ local function executeBinds(plan)
 	SaveBindings(Enum.BindingSet.Character)
 end
 
+-- Whether a slot already holds the item or mount of a plan entry. A placed mount may read back as its spell.
+local function holdsPick(s, haveKind, haveID)
+	if s.kind == "item" then
+		return haveKind == "item" and haveID == s.itemID
+	end
+	return (haveKind == "summonmount" and haveID == s.mountID) or (haveKind == "spell" and haveID == s.spellID)
+end
+
+-- Puts a mount on the cursor: by its spell, else through the journal, which wants the place in its list.
+local function pickupMount(s)
+	C_Spell.PickupSpell(s.spellID)
+	if GetCursorInfo() then
+		return
+	end
+	for index = 1, C_MountJournal.GetNumDisplayedMounts() do
+		if C_MountJournal.GetDisplayedMountID(index) == s.mountID then
+			C_MountJournal.Pickup(index)
+			return
+		end
+	end
+end
+
 local function executeSlots(plan)
 	for _, s in ipairs(plan.slots) do
 		s.done = s.state ~= "place" and s.state ~= "clear"
@@ -523,6 +551,10 @@ local function executeSlots(plan)
 			ClearCursor()
 			if s.kind == "spell" then
 				C_Spell.PickupSpell(s.spellID)
+			elseif s.kind == "item" then
+				C_Item.PickupItem(s.itemID)
+			elseif s.kind == "mount" then
+				pickupMount(s)
 			else
 				local charIndex, accountIndex = A.findMacro(s.want)
 				if charIndex or accountIndex then
@@ -534,11 +566,15 @@ local function executeSlots(plan)
 			end
 			ClearCursor()
 			local haveKind, haveName, haveID = A.describeSlot(s.slot)
-			if
-				haveKind ~= s.kind
-				or haveName ~= s.want
-				or (s.kind == "spell" and A.olderRank(s.want, haveID, s.spellID))
-			then
+			local right
+			if s.kind == "item" or s.kind == "mount" then
+				right = holdsPick(s, haveKind, haveID)
+			else
+				right = haveKind == s.kind
+					and haveName == s.want
+					and not (s.kind == "spell" and A.olderRank(s.want, haveID, s.spellID))
+			end
+			if not right then
 				s.state, s.why = "failed", "the client did not take it (slot holds " .. tostring(haveName) .. ")"
 			end
 			s.done = true
@@ -909,8 +945,121 @@ function A.padState()
 	return out
 end
 
+-- What a slot the set fills from the bags may hold (a row's `auto`): the item subclass to look in and what it must
+-- restore, in order. Drink comes before food: a caster runs out of mana first.
+local CONSUMABLE, FOOD_AND_DRINK, POTION = 0, 5, 1
+local MISC, MOUNT = 15, 5
+local PICKS = {
+	drink = { subclass = FOOD_AND_DRINK, restores = { "mana", "health" }, none = "no drink or food in your bags" },
+	mana = { subclass = POTION, restores = { "mana" }, none = "no mana potion in your bags" },
+	health = { subclass = POTION, restores = { "health" }, none = "no healing potion in your bags" },
+}
+
+-- How much an item's spell text restores: the number right before "mana" or "health" ("Restores 455 to 585 mana").
+-- "12 mana per 5 sec" is a slow buff and does not count.
+local function restored(text, what)
+	local word = (what == "mana" and MANA or HEALTH):lower()
+	local best
+	for number, rest in text:lower():gmatch("([%d,]+)%s+(%a[^%d]*)") do
+		if rest:sub(1, #word) == word and not rest:find("^%a+%s+per%s") then
+			local n = tonumber((number:gsub(",", "")))
+			if n and (not best or n > best) then
+				best = n
+			end
+		end
+	end
+	return best
+end
+
+-- Every stack in the bags of one item class and subclass that the character's level allows: { id, name, count }.
+-- `load` collects what the client has not read yet.
+local function bagItems(class, subclass, load)
+	local found, byID = {}, {}
+	local level = UnitLevel("player") or 0
+	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 4 do
+		for slot = 1, C_Container.GetContainerNumSlots(bag) do
+			local info = C_Container.GetContainerItemInfo(bag, slot)
+			local id = info and info.itemID
+			local itemClass, itemSubclass
+			if id then
+				itemClass, itemSubclass = select(6, C_Item.GetItemInfoInstant(id))
+			end
+			if id and byID[id] then
+				byID[id].count = byID[id].count + (info.stackCount or 1)
+			elseif id and itemClass == class and itemSubclass == subclass then
+				local name, _, _, _, minLevel = C_Item.GetItemInfo(id)
+				if not name then
+					C_Item.RequestLoadItemDataByID(id)
+					load.waiting = true
+				elseif (minLevel or 0) <= level then
+					byID[id] = { id = id, name = name, count = info.stackCount or 1 }
+					found[#found + 1] = byID[id]
+				end
+			end
+		end
+	end
+	return found
+end
+
+-- The best item in the bags for a slot: it restores the most, and one the client calls usable right now comes first.
+-- Nil and the reason in plain words when there is none.
+local function pickItem(rule, load)
+	local items = bagItems(CONSUMABLE, rule.subclass, load)
+	for _, item in ipairs(items) do
+		local _, spellID = C_Item.GetItemSpell(item.id)
+		item.text = spellID and C_Spell.GetSpellDescription(spellID) or ""
+		if spellID and item.text == "" then
+			C_Spell.RequestLoadSpellData(spellID)
+			load.waiting = true
+		end
+		item.usable = C_Item.IsUsableItem(item.id) and 1 or 0
+	end
+	for _, what in ipairs(rule.restores) do
+		local best
+		for _, item in ipairs(items) do
+			item.amount = restored(item.text, what)
+			if item.amount then
+				local better = not best
+				for _, key in ipairs({ "usable", "amount", "count", "id" }) do
+					if not better and item[key] ~= best[key] then
+						better = item[key] > best[key]
+						break
+					end
+				end
+				best = better and item or best
+			end
+		end
+		if best then
+			return { kind = "item", itemID = best.id, want = best.name }
+		end
+	end
+	return nil, rule.none
+end
+
+-- The mount to use: a known one this character can ride (a favourite first), else one carried in the bags.
+local function pickMount(load)
+	local best
+	for _, mountID in ipairs(C_MountJournal.GetMountIDs() or {}) do
+		local name, spellID, _, _, _, _, favourite, _, _, hide, collected = C_MountJournal.GetMountInfoByID(mountID)
+		-- false: being indoors right now does not count against it
+		if collected and not hide and C_MountJournal.GetMountUsabilityByID(mountID, false) then
+			if not best or (favourite and not best.favourite) then
+				best = { kind = "mount", mountID = mountID, spellID = spellID, want = name, favourite = favourite }
+			end
+		end
+	end
+	if best then
+		return best
+	end
+	local item = bagItems(MISC, MOUNT, load)[1]
+	if item then
+		return { kind = "item", itemID = item.id, want = item.name }
+	end
+	return nil, "no mount you can ride yet"
+end
+
 -- Why a slot the layout cannot fill right now must still be emptied, or nil. The layout owns its slots, so nothing
--- old stays on them. What the user places by hand (a potion, food, a mount) stays in the slot meant for it; only a
+-- old stays on them. An item in a slot meant for one (a drink that ran out) stays until there is a better one; only a
 -- spell there is a leftover, or a macro the layout has on a button of its own (`padMacros`, by name).
 local function leftover(row, haveKind, haveName, padMacros)
 	if not haveKind then
@@ -926,8 +1075,9 @@ local function leftover(row, haveKind, haveName, padMacros)
 end
 
 -- Plans the gamepad slots of a set. It changes nothing. States: same, place (whatever the slot holds is replaced),
--- clear (a leftover where the layout has nothing to place yet), manual, level, unlearned, nomacro. nil and the
--- reason when nothing can be planned. `written` is what KeySet last wrote per macro: a macro of that name which is
+-- clear (a leftover where the layout has nothing to place yet), none (nothing in the bags for it), manual, level,
+-- unlearned, nomacro. `waiting` is set while the client still reads an item. nil and the reason when nothing can be
+-- planned. `written` is what KeySet last wrote per macro: a macro of that name which is
 -- the user's own is never placed.
 function A.planPad(set, written)
 	if not set.pad then
@@ -954,7 +1104,21 @@ function A.planPad(set, written)
 		local haveKind, haveName, haveID = A.describeSlot(slot)
 		item.before = haveName
 		local known = true
-		if row.kind == "manual" then
+		if row.auto then
+			local pick, none
+			if row.auto == "mount" then
+				pick, none = pickMount(plan)
+			else
+				pick, none = pickItem(PICKS[row.auto], plan)
+			end
+			if pick then
+				item.kind, item.want = pick.kind, pick.want
+				item.itemID, item.mountID, item.spellID = pick.itemID, pick.mountID, pick.spellID
+				item.state = holdsPick(item, haveKind, haveID) and "same" or "place"
+			else
+				item.want, item.state, item.why = row.text, "none", none
+			end
+		elseif row.kind == "manual" then
 			item.want, item.state = row.text, "manual"
 		elseif row.kind == "macro" then
 			item.want = row.name
@@ -1031,6 +1195,8 @@ function A.reportPad(plan)
 			add("  %s: %s %s (%s)", s.where, did and "removed" or "would remove", s.before, why)
 		elseif s.state == "place" then
 			add("  %s: %s%s", s.where, s.before and (s.before .. " -> ") or "", s.want)
+		elseif s.state == "manual" and s.want:find("^Reserved") then
+			add("  %s: kept empty for now", s.where)
 		elseif s.state == "manual" then
 			add("  %s: yours to place: %s%s", s.where, s.want, s.before and (" (holds " .. s.before .. ")") or "")
 		elseif s.why then

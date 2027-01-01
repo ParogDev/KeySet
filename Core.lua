@@ -8,7 +8,7 @@ local A = ns.Apply
 ns.Sets = ns.Sets or {}
 
 -- The version the code says it is: a junction-linked checkout has the packager's unreplaced token in the .toc.
-ns.VERSION = "0.4.5"
+ns.VERSION = "0.4.6"
 
 local function version()
 	local ok, v = pcall(C_AddOns.GetAddOnMetadata, ADDON, "Version")
@@ -180,7 +180,9 @@ ns.run = run
 
 -- /keyset pad [apply]: the gamepad slots of this class's set. Without "apply" it only reports. Apply replaces what
 -- the slots hold, so one command is enough after every trainer visit.
-local function runPad(doApply)
+-- The client may not have read an item in the bags yet: then it runs once more a second later (`again`) and goes
+-- with what it knows by then.
+local function runPad(doApply, again)
 	local set, why = ns.pickSet()
 	local plan
 	if set then
@@ -197,6 +199,13 @@ local function runPad(doApply)
 		say("KeySet: " .. tostring(why))
 		return nil, why
 	end
+	if plan.waiting and not again then
+		say("KeySet: reading the items in your bags, one second.")
+		C_Timer.After(1, function()
+			ns.padCommand(doApply, true)
+		end)
+		return plan
+	end
 	if doApply then
 		A.applyPad(plan)
 	end
@@ -212,6 +221,16 @@ local function runPad(doApply)
 	return plan
 end
 ns.runPad = runPad
+
+function ns.padCommand(doApply, again)
+	local ok, err = pcall(runPad, doApply, again)
+	if ok then
+		selftest.lastError = nil
+	else
+		selftest.lastError = { where = "pad", error = tostring(err), at = date("%Y-%m-%d %H:%M:%S") }
+		say("KeySet: stopped on an error: " .. tostring(err))
+	end
+end
 
 SLASH_KEYSET1 = "/keyset"
 SlashCmdList.KEYSET = function(msg)
@@ -239,13 +258,7 @@ SlashCmdList.KEYSET = function(msg)
 		return
 	end
 	if verb == "pad" then
-		local ok, err = pcall(runPad, words[1] == "apply")
-		if ok then
-			selftest.lastError = nil
-		else
-			selftest.lastError = { where = "pad", error = tostring(err), at = date("%Y-%m-%d %H:%M:%S") }
-			say("KeySet: stopped on an error: " .. tostring(err))
-		end
+		ns.padCommand(words[1] == "apply")
 		return
 	end
 	say("KeySet " .. version() .. ". Sets:")

@@ -58,7 +58,9 @@ them by hand.
 ## Limits
 
 - Hidden bars are not switched on: show them in Options, Action Bars.
-- Items (food, potions, mount) are not placed.
+- On the keyboard bars, items (food, potions, mount) are not placed. `/keyset pad apply` does place them on the
+  controller: the best drink, else food, the best mana potion, and a mount you can ride. It reads what an item
+  restores from its English text. Run it again when you carry something better.
 - The addon needs a client restart when first installed.
 
 ## License

@@ -24,10 +24,11 @@ else
 		"Enum", "Constants", "UnitClass", "UnitLevel", "InCombatLockdown", "GetNumMacros", "GetMacroInfo", "GetMacroBody", "DeleteMacro", "C_SpecializationInfo",
 		"GetFileIDFromPath", "CreateMacro", "EditMacro", "PickupMacro", "GetBindingAction", "GetBindingKey", "SetBinding", "SaveBindings", "LoadBindings",
 		"GetCurrentBindingSet", "GetActionInfo", "PlaceAction", "PickupAction", "ClearCursor", "GetCursorInfo", "C_CVar", "C_GamepadUI",
+		"C_Item", "C_Container", "C_MountJournal", "C_Timer",
 	}
 end
 -- FrameXML globals the generated list doesn't carry (it is built from the C API lists).
-for _, g in ipairs({ "DEFAULT_CHAT_FRAME", "Constants" }) do
+for _, g in ipairs({ "DEFAULT_CHAT_FRAME", "Constants", "MANA", "HEALTH", "NUM_TOTAL_EQUIPPED_BAG_SLOTS" }) do
 	read_globals[#read_globals + 1] = g
 end
 
