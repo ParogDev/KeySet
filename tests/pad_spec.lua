@@ -126,6 +126,12 @@ describe("KeySet controller slots", function()
 		assert.same({ "macro", "Snack" }, W.actions[FIRST + 9])
 	end)
 
+	it("puts a spell on its button even when an item sits there", function()
+		W.actions[FIRST + 1] = { "item", 929 }
+		SlashCmdList.KEYSET("pad apply")
+		assert.same({ "spell", 8092 }, W.actions[FIRST + 1])
+	end)
+
 	it("swaps an earlier spell of the row for the later one", function()
 		W.spellNames[2050] = "Lesser Heal"
 		W.actions[FIRST + 6] = { "spell", 2050 }

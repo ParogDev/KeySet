@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5
+
+- Priest Shadow on a controller: Shadow Protection is back on page 1, on the D-pad down with both triggers held. Touch
+  of Weakness moved to ZL + X. The healing potion no longer has a slot, so an item on ZL + X is replaced.
+
 ## 0.4.3
 
 - Priest Shadow on a controller: Touch of Weakness is back on page 1, on the D-pad down with both triggers held, and
