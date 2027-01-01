@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Test, off by default: `/keyset pad wand` makes Y fire the wand instead of a melee swing while a living enemy is
+  targeted, for the priest on a controller. Y with a trigger keeps its own spell. The same command turns it off.
+
 ## 0.4.1
 
 - Controller slots. `/keyset pad` shows what would change on the Gamepad UI's slots. `/keyset pad apply` makes them
