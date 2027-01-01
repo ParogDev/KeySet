@@ -11,7 +11,7 @@ local function padSet()
 		bars = {},
 		binds = {},
 		slots = {},
-		macros = {},
+		macros = { { name = "Shoot", lines = { "/cast !Shoot" } } },
 		pad = {
 			stanceBar = "none",
 			slots = {
@@ -102,6 +102,20 @@ describe("KeySet controller slots", function()
 		W.actions[FIRST + 1] = { "spell", 585 }
 		SlashCmdList.KEYSET("pad apply overwrite")
 		assert.same({ "spell", 8092 }, W.actions[FIRST + 1])
+	end)
+
+	it("swaps an earlier spell of the row for the later one without overwrite", function()
+		W.spellNames[2050] = "Lesser Heal"
+		W.actions[FIRST + 6] = { "spell", 2050 }
+		SlashCmdList.KEYSET("pad apply")
+		assert.same({ "spell", 2054 }, W.actions[FIRST + 6])
+	end)
+
+	it("never places the user's own macro of the same name", function()
+		W.macros.char[1].body = "/dance"
+		SlashCmdList.KEYSET("pad apply overwrite")
+		assert.is_nil(W.actions[FIRST + 3])
+		assert.matches("D%-pad down: Shoot: a macro with that name exists", table.concat(W.chat, "\n"))
 	end)
 
 	it("refuses in combat and names a client without gamepad slots", function()

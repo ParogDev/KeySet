@@ -909,11 +909,27 @@ function A.padState()
 	return out
 end
 
+-- True when `name` is one of the row's spells (Lesser Heal in "Lesser Heal, then Heal"): the slot is the set's own
+-- and takes the later spell once it is learned.
+local function earlierName(row, name)
+	for _, n in ipairs(row.names or {}) do
+		if n == name then
+			return true
+		end
+	end
+	return false
+end
+
 -- Plans the gamepad slots of a set. It changes nothing. States: same, place, taken (holds something else, kept
 -- without `overwrite`), manual, level, unlearned, nomacro. nil and the reason when nothing can be planned.
-function A.planPad(set, overwrite)
+-- `written` is what KeySet last wrote per macro: a macro of that name which is the user's own is never placed.
+function A.planPad(set, overwrite, written)
 	if not set.pad then
 		return nil, set.title .. " has no controller layout."
+	end
+	local macroState = {}
+	for _, m in ipairs(A.planMacros(set, written or {}, false, {})) do
+		macroState[m.name] = m.state
 	end
 	local level = UnitLevel("player") or 0
 	local plan = { set = set, slots = {} }
@@ -930,9 +946,14 @@ function A.planPad(set, overwrite)
 			item.want, item.state = row.text, "manual"
 		elseif row.kind == "macro" then
 			item.want = row.name
-			known = not row.spell or knownSpell({ row.spell }) ~= nil
-			local charIndex, accountIndex = A.findMacro(row.name)
-			if not (charIndex or accountIndex) then
+			if row.spell then
+				known = knownSpell({ row.spell }) ~= nil
+			else
+				known = not row.level or level >= row.level
+			end
+			if macroState[row.name] == "foreign" then
+				item.state, item.why = "nomacro", MACRO_UNUSABLE.foreign
+			elseif not (A.findMacro(row.name) or select(2, A.findMacro(row.name))) then
 				item.state, item.why = "nomacro", "no such macro yet: run /keyset apply first"
 			end
 		else
@@ -947,7 +968,7 @@ function A.planPad(set, overwrite)
 				item.why = early and ("from level " .. row.level) or "not learned yet"
 			elseif haveKind == row.kind and haveName == item.want then
 				item.state = A.olderRank(item.want, haveID, item.spellID) and "place" or "same"
-			elseif haveKind and not overwrite then
+			elseif haveKind and not overwrite and not (haveKind == "spell" and earlierName(row, haveName)) then
 				item.state = "taken"
 			else
 				item.state = "place"

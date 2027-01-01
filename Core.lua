@@ -189,7 +189,7 @@ local function runPad(doApply, overwrite)
 			why = string.format("%s is for spec %d and spec %d is active.", set.title, set.spec, group)
 		end
 		if not why then
-			plan, why = A.planPad(set, overwrite)
+			plan, why = A.planPad(set, overwrite, ns.char.macros)
 		end
 	end
 	if not plan then
