@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.6
+
+- Controller: `/keyset pad apply` fills the food, mana potion and mount slots too. It takes the drink that restores
+  the most mana, else the best food, the best mana potion your level allows, and a mount you can ride (a favourite
+  first). With nothing suitable it leaves the slot empty and says so. Run it again when you carry something better.
+
 ## 0.4.5
 
 - Priest Shadow on a controller: Shadow Protection is back on page 1, on the D-pad down with both triggers held. Touch
