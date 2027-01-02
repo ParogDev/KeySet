@@ -5,7 +5,7 @@ ns.Sets["priest-holy"] = {
 	id = "priest-holy",
 	title = "Priest Holy",
 	class = "PRIEST",
-	version = "2027-01-02.260fa4c",
+	version = "2027-01-02.50a1569",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 2, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -49,6 +49,7 @@ ns.Sets["priest-holy"] = {
 		{ key = "Q", command = "MULTIACTIONBAR1BUTTON6" },
 		{ key = "SHIFT-Q", command = "MULTIACTIONBAR1BUTTON7" },
 		{ key = "ALT-Q", command = "MULTIACTIONBAR1BUTTON8" },
+		{ key = "ALT-R", command = "MULTIACTIONBAR1BUTTON9" },
 		{ key = "T", command = "MULTIACTIONBAR1BUTTON11" },
 		{ key = "SHIFT-T", command = "MULTIACTIONBAR1BUTTON12" },
 		{ key = "F", command = "MULTIACTIONBAR2BUTTON1" },
@@ -104,6 +105,7 @@ ns.Sets["priest-holy"] = {
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 6, kind = "macro", name = "Heal", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 7, kind = "macro", name = "Greater", level = 40 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 8, kind = "macro", name = "GroupHeal", level = 30 },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 9, kind = "macro", name = "Bounce", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "macro", name = "Fort", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "spell", names = { "Touch of Weakness" }, level = 10 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "spell", names = { "Psychic Scream" }, level = 14 },
@@ -140,6 +142,7 @@ ns.Sets["priest-holy"] = {
 		{ name = "Shoot", lines = { "#showtooltip Shoot", "/stopmacro [channeling]", "/cast !Shoot" } },
 		{ name = "Pain", lines = { "#showtooltip Shadow Word: Pain", "/cast [@mouseover,harm,nodead][harm,nodead] Shadow Word: Pain" } },
 		{ name = "Mending", lines = { "#showtooltip Prayer of Mending", "/cast [@mouseover,help,nodead][help,nodead][@player] Prayer of Mending" } },
+		{ name = "Bounce", lines = { "#showtooltip Lesser Heal(Rank 1)", "/cast [@mouseover,help,nodead][help,nodead][@player] Lesser Heal(Rank 1)" } },
 		{ name = "Flash", lines = { "#showtooltip Flash Heal", "/cast [@mouseover,help,nodead][help,nodead][@player] Flash Heal" } },
 		{ name = "FearWard", lines = { "#showtooltip Fear Ward", "/cast [@mouseover,help,nodead][help,nodead][@player] Fear Ward" } },
 		{ name = "Shield", lines = { "#showtooltip Power Word: Shield", "/cast [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield" } },
