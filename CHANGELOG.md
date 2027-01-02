@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- Priest Holy: Alt-R casts Lesser Heal rank 1 on the friend under the mouse (`Bounce`), a cheap direct heal that moves
+  Prayer of Mending to the next friend. Alt-R is bound and empty in Shadow.
+
 ## 0.5.1
 
 - Priest: Holy Nova is on Shift-R in Holy, and Fear Ward moves to Shift-5 in both Holy and Shadow. Run `/keyset apply`
