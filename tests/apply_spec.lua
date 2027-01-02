@@ -634,7 +634,7 @@ describe("KeySet command and selftest", function()
 		assert.same({ "spell", 2973 }, W.actions[64])
 		W.fire("PLAYER_LOGOUT")
 		local st = KeySetDB.selftest
-		assert.equal("0.4.7", st.version)
+		assert.equal("0.5.0", st.version)
 		assert.same({}, st.lastApply.problems)
 		for _, line in ipairs(W.chat) do
 			assert.is_nil(line:find("stopped", 1, true))
@@ -647,6 +647,19 @@ describe("KeySet command and selftest", function()
 		assert.equal(st.sets["hunter-beast-mastery"].version, st.lastApply.setVersion)
 		assert.is_true(#st.lastApply.skipped > 20)
 		assert.is_nil(st.lastError)
+	end)
+
+	it("picks the priest's set by the active spec and leaves Discipline to its name", function()
+		local class, active = W.class, ns.activeSpec
+		W.class = "PRIEST"
+		for group, id in ipairs({ "priest-shadow", "priest-holy" }) do
+			ns.activeSpec = function()
+				return group
+			end
+			assert.equal(ns.Sets[id], ns.pickSet())
+		end
+		assert.equal(ns.Sets["priest-discipline"], ns.pickSet("priest-discipline"))
+		W.class, ns.activeSpec = class, active
 	end)
 
 	it("loads every shipped set, one per class and spec group, with slots the client has", function()
@@ -676,7 +689,8 @@ describe("KeySet command and selftest", function()
 			["ROGUE 1"] = "rogue-combat",
 			["ROGUE 2"] = "rogue-deathmark",
 			["PRIEST 1"] = "priest-shadow",
-			["PRIEST 2"] = "priest-discipline",
+			["PRIEST 2"] = "priest-holy",
+			PRIEST = "priest-discipline", -- no spec group: applied by name only
 			WARRIOR = "warrior-protection",
 			PALADIN = "paladin-protection",
 			DRUID = "druid-feral",

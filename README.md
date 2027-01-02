@@ -41,7 +41,8 @@ It refuses in combat and on a class the set is not for. It never presses a key o
 | `hunter-beast-mastery` | Hunter, level 1 to 60 |
 | `rogue-combat` | Rogue, level 1 to 60, with the stealth page of Action Bar 1 |
 | `priest-shadow` | Priest, Shadow (spec 1), with Shadowform |
-| `priest-discipline` | Priest, Discipline (spec 2), level 1 to 60, with the same keys as Shadow |
+| `priest-holy` | Priest, Holy (spec 2), with the same keys as Shadow |
+| `priest-discipline` | Priest, Discipline, with the same keys as Shadow. Not tied to a spec: `/keyset apply priest-discipline` |
 | `warrior-protection` | Warrior, level 1 to 60, with a page of Action Bar 1 for each stance |
 | `paladin-protection` | Paladin, level 1 to 60 |
 | `druid-feral` | Druid, level 1 to 29, with a page of Action Bar 1 for Cat Form, Prowl and Bear Form |

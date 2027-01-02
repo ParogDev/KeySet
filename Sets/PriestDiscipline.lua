@@ -7,7 +7,6 @@ ns.Sets["priest-discipline"] = {
 	class = "PRIEST",
 	version = "2026-12-26.6c8bc12",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
-	spec = 2, -- the spec group (dual spec) this set's bars are for
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
 		{ prefix = "MULTIACTIONBAR1BUTTON", label = "Action Bar 2" },
