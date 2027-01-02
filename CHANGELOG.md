@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Priest: a Holy set (`priest-holy`) for spec 2, with the same keys as Shadow. Prayer of Mending is on R and Holy Nova
+  on Shift-5. `/keyset apply` in the second spec now applies Holy.
+- Priest Discipline is no longer tied to spec 2: `/keyset apply priest-discipline` applies it by name.
+- A new set file: restart the client once after updating.
+
 ## 0.4.7
 
 - Priest Shadow on a controller: D-pad right targets the mob or NPC of your current Polestar step, through Polestar's
