@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+- Priest Holy: `Bounce` (Lesser Heal rank 1) is on R, Prayer of Mending on Shift-R and Holy Nova on Alt-R. The spell
+  pressed several times in a row has the plain key.
+
 ## 0.5.2
 
 - Priest Holy: Alt-R casts Lesser Heal rank 1 on the friend under the mouse (`Bounce`), a cheap direct heal that moves

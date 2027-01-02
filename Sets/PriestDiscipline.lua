@@ -5,7 +5,7 @@ ns.Sets["priest-discipline"] = {
 	id = "priest-discipline",
 	title = "Priest Discipline",
 	class = "PRIEST",
-	version = "2026-12-26.a0ded6d",
+	version = "2026-12-26.7813d7d",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	bars = {
 		{ prefix = "ACTIONBUTTON", label = "Action Bar 1" },
@@ -104,7 +104,7 @@ ns.Sets["priest-discipline"] = {
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 6, kind = "macro", name = "Heal", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 7, kind = "macro", name = "Greater", level = 40 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 8, kind = "macro", name = "GroupHeal", level = 30 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 9, kind = "manual", text = "Reserved: Prayer of Mending is not in this build" },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 9, kind = "manual", text = "Reserved: Holy Nova is not in this build" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "macro", name = "Fort", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "spell", names = { "Touch of Weakness" }, level = 10 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "spell", names = { "Psychic Scream" }, level = 14 },
