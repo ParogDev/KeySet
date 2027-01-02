@@ -5,7 +5,7 @@ ns.Sets["priest-shadow"] = {
 	id = "priest-shadow",
 	title = "Priest Shadow",
 	class = "PRIEST",
-	version = "2027-01-02.abd6afc",
+	version = "2027-01-02.606de04",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 1, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -112,13 +112,13 @@ ns.Sets["priest-shadow"] = {
 		{ bar = "ACTIONPAGE7BUTTON", index = 12, kind = "manual", text = "Mount" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 1, kind = "manual", text = "Reserved: Penance is not in this build" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 2, kind = "macro", name = "Flash", level = 20 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 3, kind = "manual", text = "Reserved: Holy Nova is not in this build" },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 3, kind = "manual", text = "Reserved: Prayer of Mending is not in this build" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 4, kind = "macro", name = "Shield", level = 6 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 5, kind = "macro", name = "Renew", level = 8 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 6, kind = "macro", name = "Heal", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 7, kind = "macro", name = "Greater", level = 40 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 8, kind = "macro", name = "GroupHeal", level = 30 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 9, kind = "manual", text = "Reserved: Prayer of Mending is not in this build" },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 9, kind = "manual", text = "Reserved: Holy Nova is not in this build" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 11, kind = "macro", name = "Fort", level = 1 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 12, kind = "spell", names = { "Touch of Weakness" }, level = 10 },
 		{ bar = "MULTIACTIONBAR2BUTTON", index = 1, kind = "spell", names = { "Psychic Scream" }, level = 14 },
