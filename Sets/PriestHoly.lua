@@ -5,7 +5,7 @@ ns.Sets["priest-holy"] = {
 	id = "priest-holy",
 	title = "Priest Holy",
 	class = "PRIEST",
-	version = "2027-01-02.3e52a4f",
+	version = "2027-01-02.260fa4c",
 	core = 13, -- the first 13 binds are the core keys (docs/keybinds/core.md)
 	spec = 2, -- the spec group (dual spec) this set's bars are for
 	bars = {
@@ -98,7 +98,7 @@ ns.Sets["priest-holy"] = {
 		{ bar = "ACTIONBUTTON", index = 12, kind = "manual", text = "Mount" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 1, kind = "macro", name = "Mending", level = 40, spell = "Prayer of Mending" },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 2, kind = "macro", name = "Flash", level = 20 },
-		{ bar = "MULTIACTIONBAR1BUTTON", index = 3, kind = "macro", name = "FearWard", level = 20 },
+		{ bar = "MULTIACTIONBAR1BUTTON", index = 3, kind = "spell", names = { "Holy Nova" }, level = 20 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 4, kind = "macro", name = "Shield", level = 6 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 5, kind = "macro", name = "Renew", level = 8 },
 		{ bar = "MULTIACTIONBAR1BUTTON", index = 6, kind = "macro", name = "Heal", level = 1 },
@@ -121,7 +121,7 @@ ns.Sets["priest-holy"] = {
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 2, kind = "manual", text = "Reserved: Power Infusion is not in this build" },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 3, kind = "spell", names = { "Dark Sacrifice" }, level = 20 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 4, kind = "spell", names = { "Shadow Word: Death" }, level = 32 },
-		{ bar = "MULTIACTIONBAR3BUTTON", index = 5, kind = "spell", names = { "Holy Nova" }, level = 20 },
+		{ bar = "MULTIACTIONBAR3BUTTON", index = 5, kind = "macro", name = "FearWard", level = 20 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 6, kind = "spell", names = { "Fade" }, level = 8 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 7, kind = "spell", names = { "Will of the Forsaken" }, level = 1 },
 		{ bar = "MULTIACTIONBAR3BUTTON", index = 8, kind = "macro", name = "ShieldMe", level = 6 },

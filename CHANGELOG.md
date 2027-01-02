@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Priest: Holy Nova is on Shift-R in Holy, and Fear Ward moves to Shift-5 in both Holy and Shadow. Run `/keyset apply`
+  once in each spec.
+
 ## 0.5.0
 
 - Priest: a Holy set (`priest-holy`) for spec 2, with the same keys as Shadow. Prayer of Mending is on R and Holy Nova
